@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--字体大小-->
+    <dimen name="sp_14">14sp</dimen>
+    <dimen name="sp_18">18sp</dimen>
+
+    <!--其他尺寸-->
+    <dimen name="dp_12">12dp</dimen>
+    <dimen name="dp_24">24dp</dimen>
+    <dimen name="dp_32">32dp</dimen>
+
+    <!-- 链式任务列表 -->
+    <dimen name="chain_track_width">24dp</dimen>
+    <dimen name="chain_line_width">2dp</dimen>
+    <dimen name="chain_dot_size">14dp</dimen>
+    <dimen name="chain_dot_top">33dp</dimen>
+
+    <!-- 节点中心 = chain_dot_top + chain_dot_size/2，Decoration 画线用 -->
+    <dimen name="chain_dot_center">40dp</dimen>
+
+    <!--  内边距  -->
+    <dimen name="padding_half">4dp</dimen>
+    <dimen name="padding">8dp</dimen>
+    <dimen name="padding_2x">16dp</dimen>
+    <dimen name="padding_3x">24dp</dimen>
+    <dimen name="padding_4x">32dp</dimen>
+    <dimen name="padding_5x">40dp</dimen>
+
+    <!--  外边距  -->
+    <dimen name="margin_half">4dp</dimen>
+    <dimen name="margin">8dp</dimen>
+    <dimen name="margin_2x">16dp</dimen>
+    <dimen name="margin_3x">24dp</dimen>
+    <dimen name="margin_4x">32dp</dimen>
+    <dimen name="margin_5x">40dp</dimen>
+
+    <!--  文字大小  -->
+    <dimen name="smallest_text_size">10sp</dimen>
+
+    <!--  圆角  -->
+    <dimen name="radius_half">4dp</dimen>
+    <dimen name="radius">8dp</dimen>
+    <dimen name="radius_2x">16dp</dimen>
+    <dimen name="radius_3x">24dp</dimen>
+    <dimen name="radius_4x">32dp</dimen>
+    <dimen name="radius_5x">40dp</dimen>
+</resources>
