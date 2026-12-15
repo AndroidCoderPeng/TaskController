@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskController · 界面原型 v1</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body>
+<div class="stage">
+
+  <!-- ============ 侧栏（评审用，非 App 内容） ============ -->
+  <aside class="sidenav">
+    <div class="brand">
+      <div class="brand-logo">TC</div>
+      <div class="brand-text">
+        <h1>TaskController</h1>
+        <p>MQTT 指令端 · 界面原型 v1</p>
+      </div>
+    </div>
+
+    <div class="sidenav-block">
+      <h2>页面</h2>
+      <ul class="nav-list">
+        <li><button class="nav-item is-active" data-goto="panel"><i class="nav-ico">⌘</i>指令面板</button></li>
+        <li><button class="nav-item" data-goto="scan"><i class="nav-ico">▣</i>扫码绑定</button></li>
+        <li><button class="nav-item" data-goto="history"><i class="nav-ico">≡</i>命令历史</button></li>
+        <li><button class="nav-item" data-goto="settings"><i class="nav-ico">⚙</i>设置关于</button></li>
+      </ul>
+    </div>
+
+    <div class="sidenav-block">
+      <h2>评审辅助</h2>
+      <button class="aux-btn" id="themeBtn" type="button" aria-label="切换到深色主题">
+        <i class="nav-ico ico-sun">
+          <svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="4.1" fill="currentColor"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></g></svg>
+        </i>
+        <i class="nav-ico ico-moon">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12.3 2a9 9 0 109.7 13.4A7.5 7.5 0 0112.3 2z" fill="currentColor"/></svg>
+        </i>
+        <span>深浅色切换</span>
+      </button>
+    </div>
+
+    <div class="sidenav-block">
+      <h2>配色 / 字号</h2>
+      <div class="sw-theme sw-theme-light">
+        <div class="sw-theme-label">浅色主题 Light</div>
+        <div class="swatches">
+          <span class="sw" style="--c:#3399FF">主色 #3399FF</span>
+          <span class="sw" style="--c:#22C55E">成功 #22C55E</span>
+          <span class="sw" style="--c:#F59E0B">提醒 #F59E0B</span>
+          <span class="sw" style="--c:#EF4444">失败 #EF4444</span>
+          <span class="sw" style="--c:#F2F4F8">底色 #F2F4F8</span>
+          <span class="sw" style="--c:#FFFFFF">卡片 #FFFFFF</span>
+          <span class="sw" style="--c:#111827">文字 #111827</span>
+          <span class="sw" style="--c:#EDEFF4">描边 #EDEFF4</span>
+        </div>
+      </div>
+      <div class="sw-theme sw-theme-dark">
+        <div class="sw-theme-label">暗色主题 Dark</div>
+        <div class="swatches">
+          <span class="sw" style="--c:#5AA9FF">主色 #5AA9FF</span>
+          <span class="sw" style="--c:#4ADE80">成功 #4ADE80</span>
+          <span class="sw" style="--c:#FBBF24">提醒 #FBBF24</span>
+          <span class="sw" style="--c:#F87171">失败 #F87171</span>
+          <span class="sw" style="--c:#0F1217">底色 #0F1217</span>
+          <span class="sw" style="--c:#171B22">卡片 #171B22</span>
+          <span class="sw" style="--c:#E7EBF3">文字 #E7EBF3</span>
+          <span class="sw" style="--c:#232935">描边 #232935</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 手机 ============ -->
+  <div class="device-wrap">
+    <div class="phone">
+      <div class="phone-island"></div>
+      <div class="phone-statusbar">
+        <span id="statusClock">17:20</span>
+        <span class="statusbar-icons">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M2 17h2v3H2zM6 13h2v7H6zM10 9h2v11h-2zM14 5h2v15h-2zM18 2h2v18h-2z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 20a8 8 0 100-16 8 8 0 000 16zm0-3a5 5 0 110-10 5 5 0 010 10z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3l3 4h-2v5h5V10l4 3-4 3v-2h-5v5h2l-3 4-3-4h2v-5H6v2l-4-3 4-3v2h5V7H9z" fill="currentColor"/></svg>
+        </span>
+      </div>
+
+      <div class="viewport" id="viewport">
+
+        <!-- ================= 指令面板 ================= -->
+        <section class="screen is-active" data-screen="panel">
+          <header class="appbar">
+            <div class="appbar-text">
+              <p class="appbar-sub" id="panelDate">2026年12月15日 星期二</p>
+              <h1 class="appbar-title">远程指令</h1>
+            </div>
+            <div class="appbar-actions">
+              <button class="icon-btn" id="historyBtn" aria-label="命令历史">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.6l4 2.3-1 1.7-5-2.9V6h2z" fill="currentColor"/></svg>
+              </button>
+              <button class="icon-btn" data-goto="settings" aria-label="设置">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 15.5A3.5 3.5 0 1115.5 12 3.5 3.5 0 0112 15.5zm7.4-2.6a7.7 7.7 0 000-1.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.6-.9L15 3H9l-.4 2.2a7.6 7.6 0 00-1.6.9l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 000 1.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.6.9L9 21h6l.4-2.2a7.6 7.6 0 001.6-.9l2.4 1 2-3.4z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="scroll">
+            <!-- 已绑设备卡 -->
+            <section class="card device-card">
+              <div class="device-card-top">
+                <div>
+                  <span class="device-id-label">已绑定受控端</span>
+                  <span class="device-id" id="deviceId">a3f1c8d2</span>
+                </div>
+                <span class="pill pill-online" id="connPill"><i class="dot"></i><span id="connPillText">在线</span></span>
+              </div>
+              <div class="device-meta">
+                <div class="device-meta-row">
+                  <span class="device-meta-k">连接状态</span>
+                  <span class="link-status is-online" id="linkStatus"><i class="dot"></i><span id="linkStatusText">MQTT 已连接</span></span>
+                </div>
+                <div class="device-meta-row">
+                  <span class="device-meta-k">Broker</span>
+                  <span class="device-meta-v is-mono" id="brokerValue">ssl://broker.emqx.io:8883</span>
+                </div>
+                <div class="device-meta-row">
+                  <span class="device-meta-k">最后心跳</span>
+                  <span class="device-meta-v" id="lastBeat">刚刚</span>
+                </div>
+                <div class="device-meta-row">
+                  <span class="device-meta-k">本端 ID</span>
+                  <span class="device-meta-v is-mono" id="ctlIdValue">ctl-7b2e</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 四态流转追踪卡（点击指令后显示） -->
+            <section class="card trace-card" id="traceCard" hidden>
+              <div class="trace-head">
+                <span class="trace-code" id="traceCode">CLOCK_IN</span>
+                <span class="pill pill-acked" id="tracePill"><i class="dot"></i><span id="tracePillText">已确认</span></span>
+              </div>
+              <div class="trace-steps" id="traceSteps">
+                <div class="trace-step" data-step="sending"><div class="trace-step-bar"></div><div class="trace-step-label">发送中</div></div>
+                <div class="trace-step" data-step="acked"><div class="trace-step-bar"></div><div class="trace-step-label">已确认</div></div>
+                <div class="trace-step" data-step="running"><div class="trace-step-bar"></div><div class="trace-step-label">执行中</div></div>
+                <div class="trace-step" data-step="done"><div class="trace-step-bar"></div><div class="trace-step-label">终态</div></div>
+              </div>
+              <p class="trace-note" id="traceNote">指令已送达受控端，等待回执。</p>
+            </section>
+
+            <button class="btn btn-primary btn-block" id="toScanBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg>
+              <span>扫码绑定新设备</span>
+            </button>
+
+            <div class="section-head">
+              <h2>远程指令 <span class="badge" id="cmdCount">10</span></h2>
+              <div class="section-actions">
+                <button class="link-btn" id="toHistoryBtn">历史</button>
+              </div>
+            </div>
+
+            <div class="notice-card">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 15h-2v-6h2zm0-8h-2V7h2z" fill="currentColor"/></svg>
+              <p>点击指令即可下发。带「有回执」的指令会显示四态流转；<b>CLOCK_IN</b> 为一次性指令，失败不自动重试。</p>
+            </div>
+
+            <div class="cmd-grid" id="cmdGrid">
+              <button class="cmd-tile" data-cmd="CLOCK_IN" data-retry="none">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">CLOCK_IN</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">触发一次打卡（不可自动重试）</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-retry">不重试</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="START_TASK" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">START_TASK</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">启动循环任务</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="STOP_TASK" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">STOP_TASK</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">停止循环任务（仅当天）</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="RECYCLE_ON" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">RECYCLE_ON</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">开启周期循环标志位</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="RECYCLE_OFF" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">RECYCLE_OFF</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">永久暂停循环，直到再次开启</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="SCREEN_OFF" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREEN_OFF</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">开启伪装灭屏模式</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="SCREEN_ON" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREEN_ON</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">退出伪装灭屏模式</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="ATTENDANCE_LOG" data-retry="3">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">ATTENDANCE_LOG</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">导出当天考勤记录</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="STATUS" data-retry="3">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">STATUS</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">查询任务/服务/电量/版本</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
+              </button>
+              <button class="cmd-tile" data-cmd="SCREENSHOT" data-retry="2">
+                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREENSHOT</span><span class="cmd-state-dot"></span></span>
+                <span class="cmd-tile-desc">截取目标应用屏幕并回传</span>
+                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-image">回传图片</span></span>
+              </button>
+            </div>
+
+            <p class="footer-note">所有指令经 MQTT 加密通道下发，回执由受控端签名校验。</p>
+          </div>
+        </section>
+
+        <!-- ================= 扫码绑定 ================= -->
+        <section class="screen" data-screen="scan">
+          <header class="appbar appbar-nav">
+            <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
+            <div class="appbar-text"><h1 class="appbar-title">扫码绑定</h1></div>
+          </header>
+
+          <div class="scroll">
+            <div class="notice-card">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 15h-2v-6h2zm0-8h-2V7h2z" fill="currentColor"/></svg>
+              <p>在受控端 DailyTask 打开「MQTT 指令端」展示二维码，用本 App 扫描即可完成绑定。</p>
+            </div>
+
+            <div class="scan-frame" id="scanFrame">
+              <span class="scan-corner tl"></span>
+              <span class="scan-corner tr"></span>
+              <span class="scan-corner bl"></span>
+              <span class="scan-corner br"></span>
+              <span class="scan-laser"></span>
+              <svg class="scan-qr-ph" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="二维码示意">
+                <rect width="25" height="25" fill="#fff"/>
+                <g fill="#111827">
+                  <path d="M2 2h7v7H2zm1.6 1.6v3.8h3.8V3.6z"/>
+                  <path d="M16 2h7v7h-7zm1.6 1.6v3.8h3.8V3.6z"/>
+                  <path d="M2 16h7v7H2zm1.6 1.6v3.8h3.8v-3.8z"/>
+                  <path d="M11 2h2v2h-2zM11 6h2v2h-2zM13 4h2v2h-2zM11 11h4v1h-4zM16 12h2v3h-2zM19 12h2v1h-2zM11 16h2v2h-2zM15 16h1v1h-1zM18 17h2v2h-2zM21 20h2v2h-2zM11 21h3v1h-3zM15 20h2v1h-2zM4 11h3v1H4zM8 12h1v3H8zM6 15h2v1H6zM13 20h1v2h-1z"/>
+                </g>
+              </svg>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="scanBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg>
+              <span>模拟扫码并解析</span>
+            </button>
+
+            <section class="card parse-card" id="parseCard" hidden>
+              <div class="parse-row"><span class="parse-k">版本</span><span class="parse-v is-mono" id="parseV">v1</span></div>
+              <div class="parse-row"><span class="parse-k">角色</span><span class="parse-v is-ok" id="parseRole">executor ✓</span></div>
+              <div class="parse-row"><span class="parse-k">设备 ID</span><span class="parse-v is-mono" id="parseExec">a3f1c8d2…</span></div>
+              <div class="parse-row"><span class="parse-k">房间号</span><span class="parse-v is-mono" id="parseRoom">9c21ab…</span></div>
+              <div class="parse-row"><span class="parse-k">Broker</span><span class="parse-v is-mono" id="parseBroker">ssl://broker.emqx.io:8883</span></div>
+              <div class="parse-row"><span class="parse-k">认证</span><span class="parse-v" id="parseAuth">已携带凭据</span></div>
+            </section>
+
+            <button class="btn btn-outline btn-block" id="bindBtn" hidden>确认绑定此设备</button>
+
+            <p class="footer-note">二维码仅在受控端本地生成，含一次性房间凭据；重置配对后需重新扫码。</p>
+          </div>
+        </section>
+
+        <!-- ================= 命令历史 ================= -->
+        <section class="screen" data-screen="history">
+          <header class="appbar appbar-nav">
+            <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
+            <div class="appbar-text"><h1 class="appbar-title">命令历史</h1></div>
+            <div class="appbar-actions">
+              <button class="icon-btn" id="clearHistoryBtn" aria-label="清空历史">
+                <svg viewBox="0 0 24 24" width="19" height="19"><path d="M6 7h12l-1 13H7zm3-3h6l1 2H8zM4 7h16v2H4z" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="scroll">
+            <div class="history-list" id="historyList">
+              <div class="history-item">
+                <span class="history-code">STATUS</span>
+                <span class="pill pill-success"><i class="dot"></i>SUCCESS</span>
+                <span class="history-time">12-15 17:18:42 · 耗时 0.8s</span>
+                <div class="history-reply">电量 86% · 通知监听 正常 · 截屏服务 正常 · 版本 2.4.3.0</div>
+              </div>
+              <div class="history-item">
+                <span class="history-code">SCREENSHOT</span>
+                <span class="pill pill-success"><i class="dot"></i>SUCCESS</span>
+                <span class="history-time">12-15 17:17:09 · 耗时 1.4s</span>
+                <div class="history-reply">截图已回传（3 个分片重组完成）</div>
+                <div class="history-shot">
+                  <span class="history-shot-thumb"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 3L7.2 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2h-3.2L15 3zm3 5a5 5 0 110 10 5 5 0 010-10z" fill="currentColor"/></svg></span>
+                  <span>查看截图 · 128 KB WebP</span>
+                </div>
+              </div>
+              <div class="history-item">
+                <span class="history-code">CLOCK_IN</span>
+                <span class="pill pill-failed"><i class="dot"></i>FAILED</span>
+                <span class="history-time">12-15 08:02:11 · 耗时 3.2s</span>
+                <div class="history-reply">未监听到打卡成功结果（一次性指令，未自动重试）</div>
+              </div>
+              <div class="history-item">
+                <span class="history-code">START_TASK</span>
+                <span class="pill pill-acked"><i class="dot"></i>ACKED</span>
+                <span class="history-time">12-14 18:30:05 · 重试 1 次</span>
+                <div class="history-reply">指令已确认，等待受控端执行终态回执</div>
+              </div>
+              <div class="history-item">
+                <span class="history-code">RECYCLE_ON</span>
+                <span class="pill pill-unsupported"><i class="dot"></i>UNSUPPORTED</span>
+                <span class="history-time">12-13 09:15:33 · 耗时 0.3s</span>
+                <div class="history-reply">受控端版本过低，不支持该指令</div>
+              </div>
+            </div>
+
+            <div class="empty" id="historyEmpty" hidden>
+              <div class="empty-ico">
+                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 5v5.2l4 2.3-1 1.7-5-2.9V7z" fill="currentColor"/></svg>
+              </div>
+              <h3>还没有指令记录</h3>
+              <p>从指令面板下发指令后，回执与执行结果会记录在这里。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 设置关于 ================= -->
+        <section class="screen" data-screen="settings">
+          <header class="appbar appbar-nav">
+            <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
+            <div class="appbar-text"><h1 class="appbar-title">设置</h1></div>
+          </header>
+
+          <div class="scroll">
+            <section class="group">
+              <h2 class="group-title">绑定信息</h2>
+              <div class="group-body">
+                <button class="row row-tap" data-goto="scan">
+                  <span class="row-ico" style="--ico:#3399FF">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg>
+                  </span>
+                  <span class="row-main">
+                    <span class="row-title">扫码绑定</span>
+                    <span class="row-desc">重新扫码将替换当前受控端</span>
+                  </span>
+                  <span class="row-value ok">已绑定</span>
+                  <svg class="row-arrow" viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div class="row">
+                  <span class="row-main"><span class="row-title">设备 ID</span></span>
+                  <span class="row-value mono">a3f1c8d2…</span>
+                </div>
+                <div class="row">
+                  <span class="row-main"><span class="row-title">房间号</span></span>
+                  <span class="row-value mono">9c21ab…</span>
+                </div>
+                <div class="row">
+                  <span class="row-main"><span class="row-title">Broker</span></span>
+                  <span class="row-value mono">broker.emqx.io</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="group">
+              <h2 class="group-title">发送策略</h2>
+              <div class="group-body">
+                <div class="row row-switch">
+                  <span class="row-main">
+                    <span class="row-title">自动重发</span>
+                    <span class="row-desc">超时未收到回执时按策略重试</span>
+                  </span>
+                  <label class="switch"><input type="checkbox" id="autoRetrySwitch" checked><span class="slider"></span></label>
+                </div>
+                <div class="row row-switch">
+                  <span class="row-main">
+                    <span class="row-title">CLOCK_IN 自动重试</span>
+                    <span class="row-desc danger-text">一次性指令，强制关闭，不可开启</span>
+                  </span>
+                  <label class="switch switch-locked"><input type="checkbox" disabled><span class="slider"></span></label>
+                </div>
+                <button class="row row-tap" id="timeoutRow">
+                  <span class="row-main"><span class="row-title">终态超时</span><span class="row-desc">超过该时间判定指令失败</span></span>
+                  <span class="row-value" id="timeoutValue">180s</span>
+                  <svg class="row-arrow" viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </section>
+
+            <section class="group">
+              <h2 class="group-title">关于</h2>
+              <div class="group-body">
+                <div class="row">
+                  <span class="row-main"><span class="row-title">当前版本</span></span>
+                  <span class="row-value">1.0.0.0</span>
+                </div>
+                <div class="row">
+                  <span class="row-main"><span class="row-title">角色</span><span class="row-desc">MQTT 指令端（扫码方）</span></span>
+                </div>
+                <div class="row">
+                  <span class="row-main"><span class="row-title">数据存储</span><span class="row-desc">配对凭据与指令记录仅保存在本机</span></span>
+                </div>
+              </div>
+            </section>
+
+            <p class="footer-note">本软件与 DailyTask 配套使用，仅供内部学习研究。</p>
+          </div>
+        </section>
+
+      </div><!-- /viewport -->
+
+      <!-- ============ 弹层：置于机身内，随机身裁切 ============ -->
+
+      <!-- 底部弹窗：超时选择 -->
+      <div class="sheet-mask" id="sheetTimeout" hidden>
+        <div class="sheet">
+          <div class="sheet-grab"></div>
+          <h3 class="sheet-title">终态超时</h3>
+          <p class="sheet-desc">指令下发后等待终态回执的最长时间</p>
+          <div class="opt-list" id="timeoutOptions">
+            <button class="opt" data-value="60s">60 秒</button>
+            <button class="opt" data-value="120s">120 秒</button>
+            <button class="opt" data-value="180s"><span>180 秒</span><span class="ok">✓</span></button>
+            <button class="opt" data-value="300s">300 秒</button>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-ghost" data-sheet-close>取消</button></div>
+        </div>
+      </div>
+
+      <!-- 对话框 -->
+      <div class="dialog-mask" id="dialogMask" hidden>
+        <div class="dialog" id="dialogBox">
+          <div class="dialog-icon" id="dialogIcon" hidden></div>
+          <h3 class="dialog-title" id="dialogTitle">提示</h3>
+          <p class="dialog-msg" id="dialogMsg">提示内容</p>
+          <div class="dialog-actions" id="dialogActions">
+            <button class="btn btn-quiet" id="dialogCancel">取消</button>
+            <button class="btn btn-primary" id="dialogOk">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" hidden></div>
+
+    </div><!-- /phone -->
+  </div><!-- /device-wrap -->
+</div><!-- /stage -->
+
+<script src="assets/prototype.js"></script>
+</body>
+</html>
