@@ -5,6 +5,7 @@
     android:id="@+id/rootView"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/back_ground_color"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -77,9 +78,9 @@
                             android:layout_height="wrap_content"
                             android:layout_marginHorizontal="@dimen/margin_2x"
                             android:layout_marginVertical="@dimen/margin_half"
-                            android:text="在线"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
-                            android:textColor="@color/success_color" />
+                            android:textColor="@color/success_color"
+                            tools:text="在线" />
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
@@ -113,9 +114,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="end"
-                            android:text="MQTT 已连接"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/success_color" />
+                            android:textColor="@color/success_color"
+                            tools:text="MQTT 已连接" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -138,9 +139,9 @@
                             android:ellipsize="end"
                             android:gravity="end"
                             android:maxLines="1"
-                            android:text="ssl://broker.emqx.io:8883"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/text_secondary_color" />
+                            android:textColor="@color/text_secondary_color"
+                            tools:text="ssl://broker.emqx.io:8883" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -161,9 +162,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="end"
-                            android:text="刚刚"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/text_secondary_color" />
+                            android:textColor="@color/text_secondary_color"
+                            tools:text="刚刚" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -183,23 +184,23 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:gravity="end"
-                            android:text="ctl-7b2e"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/text_secondary_color" />
+                            android:textColor="@color/text_secondary_color"
+                            tools:text="ctl-7b2e" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/scanBindDeviceButton"
+            android:id="@+id/scanDeviceButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/margin_2x"
             android:layout_marginVertical="@dimen/margin"
             android:text="扫码绑定新设备"
             app:cornerRadius="@dimen/radius"
-            app:icon="@mipmap/ic_start"
+            app:icon="@drawable/ic_main_scan"
             app:iconGravity="textStart"
             app:iconPadding="@dimen/padding"
             app:iconTint="@color/white" />
