@@ -15,4 +15,10 @@ object Constant {
     const val MQTT_COUNTER_KEY = "MQTT_COUNTER_KEY" // 发送计数器，同步落盘防 nonce 复用
     const val MQTT_CTL_ID_KEY = "MQTT_CTL_ID_KEY"   // 本端标识，clientId/from 派生用，首次生成
     const val MQTT_HISTORY_KEY = "MQTT_HISTORY_KEY" // 命令历史 JSON 数组
+
+    // ============================================================
+    // 发送策略配置
+    // ============================================================
+    const val AUTO_RETRY_ENABLED_KEY = "AUTO_RETRY_ENABLED_KEY" // 自动重发开关
+    const val COMMAND_TIMEOUT_KEY = "COMMAND_TIMEOUT_KEY"       // 终态超时（秒）
 }
