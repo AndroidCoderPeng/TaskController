@@ -121,14 +121,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     private val qrcodeLauncher = registerForActivityResult(qrcodeContract) { result ->
         if (result.resultCode == RESULT_OK) {
-            val content = result.data?.getStringExtra("content")
-            if (content.isNullOrBlank()) {
-                "二维码识别失败".show(this)
-                return@registerForActivityResult
-            }
-
-            // content: {"v":1,"roomId":"253cfda8cea8e38da80d7cb4f4712ff8","psk":"7a04ed63321fc88f0f20c9f254c462ef9419ed1dc1e316dea2003814b01d390c","execId":"20a917dbc327a12ca2ce0cbe93d814dc","role":"executor","broker":"ssl://broker.emqx.io:8883"}
-            Log.d(kTag, "content: $content")
+            Log.d(kTag, "绑定完成，刷新数据")
         }
     }
 
