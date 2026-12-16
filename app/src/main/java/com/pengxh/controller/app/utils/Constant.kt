@@ -2,4 +2,14 @@ package com.pengxh.controller.app.utils
 
 object Constant {
     const val CHINA_ZONE_ID = "Asia/Shanghai" // 日历分类统一时区（与节假日数据源对齐）
+
+    // ============================================================
+    // SharedPreferences 键
+    // ============================================================
+    const val MQTT_ROOM_ID_KEY = "MQTT_ROOM_ID_KEY"   // 配对房间 ID
+    const val MQTT_PSK_KEY = "MQTT_PSK_KEY"           // 通道密钥
+    const val MQTT_EXEC_ID_KEY = "MQTT_EXEC_ID_KEY"   // 受控端设备 ID（execId）
+    const val MQTT_BROKER_KEY = "MQTT_BROKER_KEY"     // Broker URI（含协议与端口）
+    const val MQTT_USERNAME_KEY = "MQTT_USERNAME_KEY" // Broker 认证用户名，空 = 无认证
+    const val MQTT_PASSWORD_KEY = "MQTT_PASSWORD_KEY" // Broker 认证密码
 }

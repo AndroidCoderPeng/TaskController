@@ -6,7 +6,6 @@ import android.util.Log
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.OptIn
-import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -28,6 +27,8 @@ import com.pengxh.controller.app.base.KotlinBaseActivity
 import com.pengxh.controller.app.databinding.ActivityScanQrCodeBinding
 import com.pengxh.controller.app.extensions.show
 import com.pengxh.controller.app.extensions.showCustomDialog
+import com.pengxh.controller.app.utils.AppConfig
+import com.pengxh.controller.app.utils.Constant
 import org.json.JSONException
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -167,15 +168,9 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
                             "不支持的二维码（v=$version, role=$role）".show(this)
                             return@setOnClickListener
                         }
-                        getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().apply {
-                            putString(KEY_ROOM_ID, obj.optString("roomId", ""))
-                            putString(KEY_PSK, obj.optString("psk", ""))
-                            putString(KEY_EXEC_ID, obj.optString("execId", ""))
-                            putString(KEY_BROKER, obj.optString("broker", ""))
-                            putString(KEY_USERNAME, obj.optString("username", ""))
-                            putString(KEY_PASSWORD, obj.optString("password", ""))
-                            commit()
-                        }
+
+                        cachePairingCredentials(obj)
+
                         dialog.dismiss()
                         setResult(RESULT_OK)
                         finish()
@@ -193,19 +188,25 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
         }
     }
 
+    private fun cachePairingCredentials(obj: JSONObject) {
+        val execId = obj.optString("execId", "")
+        val psk = obj.optString("psk", "")
+        val roomId = obj.optString("roomId", "")
+        val broker = obj.optString("broker", "")
+        val username = obj.optString("username", "")
+        val password = obj.optString("password", "")
+
+        AppConfig.saveString(this, Constant.MQTT_ROOM_ID_KEY, roomId)
+        AppConfig.saveString(this, Constant.MQTT_PSK_KEY, psk)
+        AppConfig.saveString(this, Constant.MQTT_EXEC_ID_KEY, execId)
+        AppConfig.saveString(this, Constant.MQTT_BROKER_KEY, broker)
+        AppConfig.saveString(this, Constant.MQTT_USERNAME_KEY, username)
+        AppConfig.saveString(this, Constant.MQTT_PASSWORD_KEY, password)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         cameraExecutor.shutdown()
         scanner.close()
-    }
-
-    companion object {
-        private const val PREF_NAME = "task_controller"
-        private const val KEY_ROOM_ID = "roomId"
-        private const val KEY_PSK = "psk"
-        private const val KEY_EXEC_ID = "execId"
-        private const val KEY_BROKER = "broker"
-        private const val KEY_USERNAME = "username"
-        private const val KEY_PASSWORD = "password"
     }
 }
