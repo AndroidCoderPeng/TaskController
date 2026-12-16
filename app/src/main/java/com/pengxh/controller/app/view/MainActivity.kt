@@ -1,81 +1,52 @@
 package com.pengxh.controller.app.view
 
 import android.Manifest
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.fragment.app.Fragment
+import androidx.core.view.get
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import com.google.gson.JsonObject
 import com.pengxh.controller.app.R
-import com.pengxh.controller.app.adapter.RemoteCmdAdapter
+import com.pengxh.controller.app.adapter.TabPageViewAdapter
 import com.pengxh.controller.app.base.KotlinBaseActivity
 import com.pengxh.controller.app.databinding.ActivityMainBinding
-import com.pengxh.controller.app.extensions.navigatePageTo
 import com.pengxh.controller.app.extensions.show
 import com.pengxh.controller.app.model.CommandRecord
-import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
-import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.mqtt.protocol.EventFrame
 import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.CommandHistoryStore
 import com.pengxh.controller.app.utils.Constant
-import com.pengxh.controller.app.utils.CustomWorkdayManager
-import com.pengxh.controller.app.utils.GridSpacingItemDecoration
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import pub.devrel.easypermissions.EasyPermissions
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Locale
 
 class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     EasyPermissions.PermissionCallbacks, MqttTransport.TransportListener,
     MqttSession.SessionListener {
 
-    companion object {
-        private val CMD_DESC = mapOf(
-            "CLOCK_IN" to "触发一次打卡（不可自动重试）",
-            "START_TASK" to "启动循环任务",
-            "STOP_TASK" to "停止循环任务（仅当天）",
-            "RECYCLE_ON" to "开启周期循环标志位",
-            "RECYCLE_OFF" to "永久暂停循环，直到再次开启",
-            "SCREEN_OFF" to "开启伪装灭屏模式",
-            "SCREEN_ON" to "退出伪装灭屏模式",
-            "ATTENDANCE_LOG" to "导出当天考勤记录",
-            "STATUS" to "查询任务/服务/电量/版本",
-            "SCREENSHOT" to "截取目标应用屏幕并回传"
-        )
-
-        fun buildCmdList(): MutableList<RemoteCmd> {
-            return CommandPolicy.entries.mapTo(mutableListOf()) {
-                RemoteCmd(it.cmd, CMD_DESC[it.cmd] ?: it.cmd)
-            }
-        }
+    interface MqttStateListener {
+        fun onConnected()
+        fun onDisconnected()
+        fun onCommandState(cmd: String, state: String)
     }
 
     private val kTag = "MainActivity"
     private val permissionsCode = 10001
-    private val fragments = arrayOfNulls<Fragment>(3)
 
-    private val qrcodeContract by lazy { ActivityResultContracts.StartActivityForResult() }
-    private val offset by lazy { resources.getDimensionPixelOffset(R.dimen.margin) }
     private lateinit var session: MqttSession
-    private lateinit var cmdAdapter: RemoteCmdAdapter
-    private val cmds = buildCmdList()
+    private var stateListener: MqttStateListener? = null
+    private var mqttConnected = false
 
-    // cmdId -> cmd，回执只带 re=cmdId，用它反查是哪条指令
     private val pendingCmds = mutableMapOf<String, String>()
     private val receivedImages = HashMap<String, ByteArray>()
 
@@ -85,44 +56,15 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     override fun setupTopBarLayout() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = Color.TRANSPARENT
+        window.statusBarColor = getColor(R.color.back_ground_color)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootView) { view, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(view.paddingLeft, systemBars.top, view.paddingRight, 0)
             insets
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.recyclerView) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(view.paddingLeft, 0, view.paddingRight, systemBars.bottom)
-            insets
-        }
-
         WindowInsetsControllerCompat(window, binding.rootView).isAppearanceLightStatusBars = true
-
-        // 绑定之后数据同步再刷新标题
-        updateToolbarTitle("")
-    }
-
-    private fun updateToolbarTitle(dayFlag: String?) {
-        val today = LocalDate.now(ZoneId.of(Constant.CHINA_ZONE_ID))
-        val text = if (dayFlag.isNullOrBlank()) {
-            String.format(
-                Locale.CHINA, "%04d年%02d月%02d日 %s",
-                today.year,
-                today.monthValue,
-                today.dayOfMonth, CustomWorkdayManager.getDayLabel(today.dayOfWeek)
-            )
-        } else {
-            String.format(
-                Locale.CHINA, "%04d年%02d月%02d日 %s（%s）",
-                today.year,
-                today.monthValue,
-                today.dayOfMonth, CustomWorkdayManager.getDayLabel(today.dayOfWeek), dayFlag
-            )
-        }
-        binding.toolbar.title = text
     }
 
     /**
@@ -149,7 +91,6 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             )
         }
 
-//        binding.viewPager.adapter = TabPageViewAdapter(supportFragmentManager, fragmentPages)
         val iconColorStateList = ColorStateList(
             arrayOf(
                 intArrayOf(android.R.attr.state_checked),
@@ -166,62 +107,63 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         )
         binding.bottomNavigation.itemIconTintList = iconColorStateList
 
+        binding.viewPager.adapter = TabPageViewAdapter(this)
         session = MqttSession(this)
-        cmdAdapter = RemoteCmdAdapter(cmds) {
-            sendCommand(it)
-        }
-        binding.recyclerView.apply {
-            adapter = cmdAdapter
-            addItemDecoration(GridSpacingItemDecoration(2, offset, false))
-        }
-        binding.taskCountView.text = cmds.size.toString()
-
-        refreshDeviceCard()
         MqttTransport.start(this, this)
     }
 
-    private fun sendCommand(item: RemoteCmd) {
+    fun attachMqttStateListener(listener: MqttStateListener) {
+        stateListener = listener
+        if (mqttConnected) {
+            listener.onConnected()
+        } else {
+            listener.onDisconnected()
+        }
+    }
+
+    fun detachMqttStateListener(listener: MqttStateListener) {
+        if (stateListener === listener) {
+            stateListener = null
+        }
+    }
+
+    fun restartMqtt() {
+        MqttTransport.start(this, this)
+    }
+
+    fun sendCommand(cmd: String) {
         if (AppConfig.loadString(Constant.MQTT_ROOM_ID_KEY).isEmpty()) {
             "请先扫码绑定设备".show(this)
             return
         }
-        val json = session.buildCommand(item.cmd)
+        val json = session.buildCommand(cmd)
         val cmdId = runCatching {
             JSONObject(json).optString("cmdId", "")
         }.getOrDefault("")
         if (cmdId.isNotEmpty()) {
-            pendingCmds[cmdId] = item.cmd
+            pendingCmds[cmdId] = cmd
             CommandHistoryStore.add(
                 CommandRecord(
-                    cmdId, item.cmd, "发送中", "", System.currentTimeMillis()
+                    cmdId, cmd, "发送中", "", System.currentTimeMillis()
                 )
             )
         }
-        cmdAdapter.updateState(item.cmd, "发送中")
+        stateListener?.onCommandState(cmd, "发送中")
         lifecycleScope.launch {
             val ok = MqttTransport.publish(json)
             if (!ok) {
-                cmdAdapter.updateState(item.cmd, "待发送")
-                if (cmdId.isNotEmpty()) CommandHistoryStore.update(cmdId, "待发送", "")
+                stateListener?.onCommandState(cmd, "待发送")
+                if (cmdId.isNotEmpty()) {
+                    CommandHistoryStore.update(cmdId, "待发送", "")
+                }
                 "指令下发失败".show(this@MainActivity)
             }
         }
     }
 
-    private fun refreshDeviceCard() {
-        val execId = AppConfig.loadString(Constant.MQTT_EXEC_ID_KEY)
-        val ctlId = AppConfig.loadString(Constant.MQTT_CTL_ID_KEY)
-        val broker = AppConfig.loadString(Constant.MQTT_BROKER_KEY)
-        binding.deviceIdView.text = execId.take(8).ifEmpty { getString(R.string.app_name) }
-        binding.ctlIdView.text = if (ctlId.isEmpty()) "" else "ctl-${ctlId.take(4)}"
-        binding.brokerView.text = broker
-    }
-
     override fun onConnected() {
-        binding.stateTextView.text = "在线"
-        binding.connectStateView.text = "MQTT 已连接"
-        binding.stateCardView.setCardBackgroundColor(getColor(R.color.success_soft_color))
-        binding.stateTextView.setTextColor(getColor(R.color.success_color))
+        mqttConnected = true
+        stateListener?.onConnected()
     }
 
     override fun onMessage(json: JsonObject) {
@@ -235,19 +177,15 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun onConnectionLost() {
-        binding.stateTextView.text = "离线"
-        binding.connectStateView.text = "连接已断开"
-        binding.stateCardView.setCardBackgroundColor(getColor(R.color.failure_soft_color))
-        binding.stateTextView.setTextColor(getColor(R.color.failure_color))
+        mqttConnected = false
+        stateListener?.onDisconnected()
     }
 
     override fun onReceipt(cmdId: String, state: String, text: String, image: JsonObject?) {
         CommandHistoryStore.update(cmdId, state, text)
         val cmd = pendingCmds.remove(cmdId) ?: return
-        cmdAdapter.updateState(cmd, state)
-        val msgId = image?.get("msgId")?.takeIf {
-            it.isJsonPrimitive
-        }?.asString
+        stateListener?.onCommandState(cmd, state)
+        val msgId = image?.get("msgId")?.takeIf { it.isJsonPrimitive }?.asString
         Log.d(kTag, "回执 $cmd -> $state: $text${if (msgId != null) " image=$msgId" else ""}")
     }
 
@@ -276,26 +214,9 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                binding.bottomNavigation.menu.getItem(position).isChecked = true
+                binding.bottomNavigation.menu[position].isChecked = true
             }
         })
-
-        binding.scanDeviceButton.setOnClickListener {
-            Intent(this, ScanQrCodeActivity::class.java).apply {
-                qrcodeLauncher.launch(this)
-            }
-        }
-
-        binding.historyView.setOnClickListener {
-            navigatePageTo<CommandHistoryActivity>()
-        }
-    }
-
-    private val qrcodeLauncher = registerForActivityResult(qrcodeContract) { result ->
-        if (result.resultCode == RESULT_OK) {
-            refreshDeviceCard()
-            MqttTransport.start(this, this)
-        }
     }
 
     override fun onRequestPermissionsResult(

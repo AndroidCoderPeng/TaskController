@@ -4,7 +4,7 @@
 
     <item
         android:id="@+id/menu_settings"
-        android:icon="@drawable/ic_menu_settings"
+        android:icon="@drawable/ic_nav_setting"
         android:title="设置"
         app:showAsAction="always" />
 </menu>
