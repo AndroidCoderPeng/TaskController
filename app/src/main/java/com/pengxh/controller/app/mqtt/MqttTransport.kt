@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.pengxh.controller.app.extensions.hexToBytes
 import com.pengxh.controller.app.mqtt.codec.ChunkAssembler
 import com.pengxh.controller.app.mqtt.codec.MqttCipher
 import com.pengxh.controller.app.mqtt.codec.MqttCounterStore
@@ -114,7 +115,7 @@ object MqttTransport {
         }
 
         ctlId = ensureCtlId()
-        cipher = MqttCipher(psk.toByteArray(Charsets.UTF_8), roomId, MqttCounterStore())
+        cipher = MqttCipher(psk.hexToBytes(), roomId, MqttCounterStore())
 
         val cm = app.getSystemService(ConnectivityManager::class.java)
         if (cm != null && !networkCallbackRegistered) {

@@ -18,13 +18,16 @@ import com.pengxh.controller.app.R
 import com.pengxh.controller.app.adapter.RemoteCmdAdapter
 import com.pengxh.controller.app.base.KotlinBaseActivity
 import com.pengxh.controller.app.databinding.ActivityMainBinding
+import com.pengxh.controller.app.extensions.navigatePageTo
 import com.pengxh.controller.app.extensions.show
+import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
 import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.mqtt.protocol.EventFrame
 import com.pengxh.controller.app.utils.AppConfig
+import com.pengxh.controller.app.utils.CommandHistoryStore
 import com.pengxh.controller.app.utils.Constant
 import com.pengxh.controller.app.utils.CustomWorkdayManager
 import com.pengxh.controller.app.utils.GridSpacingItemDecoration
@@ -172,12 +175,20 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         val cmdId = runCatching {
             JSONObject(json).optString("cmdId", "")
         }.getOrDefault("")
-        if (cmdId.isNotEmpty()) pendingCmds[cmdId] = item.cmd
+        if (cmdId.isNotEmpty()) {
+            pendingCmds[cmdId] = item.cmd
+            CommandHistoryStore.add(
+                CommandRecord(
+                    cmdId, item.cmd, "发送中", "", System.currentTimeMillis()
+                )
+            )
+        }
         cmdAdapter.updateState(item.cmd, "发送中")
         lifecycleScope.launch {
             val ok = MqttTransport.publish(json)
             if (!ok) {
                 cmdAdapter.updateState(item.cmd, "待发送")
+                if (cmdId.isNotEmpty()) CommandHistoryStore.update(cmdId, "待发送", "")
                 "指令下发失败".show(this@MainActivity)
             }
         }
@@ -217,6 +228,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun onReceipt(cmdId: String, state: String, text: String, image: JsonObject?) {
+        CommandHistoryStore.update(cmdId, state, text)
         val cmd = pendingCmds.remove(cmdId) ?: return
         cmdAdapter.updateState(cmd, state)
         val msgId = image?.get("msgId")?.takeIf {
@@ -245,7 +257,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         }
 
         binding.historyView.setOnClickListener {
-            "命令历史页面待实现".show(this)
+            navigatePageTo<CommandHistoryActivity>()
         }
     }
 

@@ -1,0 +1,40 @@
+package com.pengxh.controller.app.utils
+
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.pengxh.controller.app.model.CommandRecord
+
+object CommandHistoryStore {
+    private const val MAX = 100
+    private val gson = Gson()
+
+    fun load(): MutableList<CommandRecord> {
+        val json = AppConfig.loadString(Constant.MQTT_HISTORY_KEY)
+        if (json.isEmpty()) return mutableListOf()
+        return runCatching {
+            gson.fromJson<MutableList<CommandRecord>>(json, object : TypeToken<MutableList<CommandRecord>>() {}.type)
+        }.getOrNull() ?: mutableListOf()
+    }
+
+    fun add(record: CommandRecord) {
+        val list = load()
+        list.add(0, record)
+        save(list.take(MAX))
+    }
+
+    fun update(cmdId: String, state: String, reply: String) {
+        val list = load()
+        val record = list.firstOrNull { it.cmdId == cmdId } ?: return
+        record.state = state
+        record.reply = reply
+        save(list)
+    }
+
+    fun clear() {
+        AppConfig.saveString(Constant.MQTT_HISTORY_KEY, "")
+    }
+
+    private fun save(list: List<CommandRecord>) {
+        AppConfig.saveString(Constant.MQTT_HISTORY_KEY, gson.toJson(list))
+    }
+}

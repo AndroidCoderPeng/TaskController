@@ -14,4 +14,5 @@ object Constant {
     const val MQTT_PASSWORD_KEY = "MQTT_PASSWORD_KEY" // Broker 认证密码
     const val MQTT_COUNTER_KEY = "MQTT_COUNTER_KEY" // 发送计数器，同步落盘防 nonce 复用
     const val MQTT_CTL_ID_KEY = "MQTT_CTL_ID_KEY"   // 本端标识，clientId/from 派生用，首次生成
+    const val MQTT_HISTORY_KEY = "MQTT_HISTORY_KEY" // 命令历史 JSON 数组
 }

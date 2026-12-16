@@ -3,8 +3,8 @@ package com.pengxh.controller.app.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.pengxh.controller.app.R
 import com.pengxh.controller.app.databinding.ItemRemoteCmdRvGBinding
+import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.RemoteCmd
 
 class RemoteCmdAdapter(
@@ -26,7 +26,7 @@ class RemoteCmdAdapter(
         holder.binding.cmdCodeView.text = item.cmd
         holder.binding.cmdDescView.text = item.desc
         holder.binding.cmdStateView.text = item.state
-        holder.binding.cmdStateView.setTextColor(stateColor(item.state, holder.itemView.context))
+        holder.binding.cmdStateView.setTextColor(holder.itemView.context.stateColor(item.state))
         holder.itemView.setOnClickListener { onClick(item) }
     }
 
@@ -38,15 +38,5 @@ class RemoteCmdAdapter(
             items[index].state = state
             notifyItemChanged(index)
         }
-    }
-
-    private fun stateColor(state: String, context: android.content.Context): Int {
-        val colorRes = when (state) {
-            "SUCCESS" -> R.color.success_color
-            "FAILED", "DENIED" -> R.color.failure_color
-            "ACKED", "RUNNING", "发送中" -> R.color.theme_color
-            else -> R.color.text_secondary_color
-        }
-        return androidx.core.content.ContextCompat.getColor(context, colorRes)
     }
 }
