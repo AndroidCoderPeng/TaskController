@@ -33,7 +33,8 @@ class ReplyHistoryAdapter(
         holder.binding.cmdStateView.text = item.state
         holder.binding.cmdStateView.setTextColor(holder.itemView.context.stateColor(item.state))
         holder.binding.cmdTimeView.text = Instant.ofEpochMilli(item.ts)
-            .atZone(ZoneId.of(Constant.CHINA_ZONE_ID)).format(timeFormatter)
+            .atZone(ZoneId.of(Constant.CHINA_ZONE_ID))
+            .format(timeFormatter)
         holder.binding.cmdReplyView.text = item.reply
         holder.binding.cmdReplyView.visibility =
             if (item.reply.isEmpty()) View.GONE else View.VISIBLE
