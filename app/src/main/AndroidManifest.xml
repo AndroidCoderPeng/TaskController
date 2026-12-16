@@ -33,6 +33,5 @@
         </activity>
 
         <activity android:name=".view.ScanQrCodeActivity" />
-        <activity android:name=".view.CommandHistoryActivity" />
     </application>
 </manifest>

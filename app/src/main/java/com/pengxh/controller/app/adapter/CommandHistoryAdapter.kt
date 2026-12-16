@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.pengxh.controller.app.databinding.ItemCommandHistoryRvLBinding
+import com.pengxh.controller.app.databinding.ItemReplyHistoryRvLBinding
 import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.utils.Constant
@@ -18,10 +18,10 @@ class CommandHistoryAdapter(
 
     private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
 
-    class VH(val binding: ItemCommandHistoryRvLBinding) : RecyclerView.ViewHolder(binding.root)
+    class VH(val binding: ItemReplyHistoryRvLBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val binding = ItemCommandHistoryRvLBinding.inflate(
+        val binding = ItemReplyHistoryRvLBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
         return VH(binding)
