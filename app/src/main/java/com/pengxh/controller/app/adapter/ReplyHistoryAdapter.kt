@@ -1,5 +1,6 @@
 package com.pengxh.controller.app.adapter
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,10 +13,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-class ReplyHistoryAdapter(
-    private val items: List<CommandRecord>
-) : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
+class ReplyHistoryAdapter : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
 
+    private val items = mutableListOf<CommandRecord>()
     private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
 
     class VH(val binding: ItemReplyHistoryRvLBinding) : RecyclerView.ViewHolder(binding.root)
@@ -41,4 +41,18 @@ class ReplyHistoryAdapter(
     }
 
     override fun getItemCount(): Int = items.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun refresh(newItems: List<CommandRecord>) {
+        items.clear()
+        items.addAll(newItems)
+        notifyDataSetChanged()
+    }
+
+    fun append(newItems: List<CommandRecord>) {
+        if (newItems.isEmpty()) return
+        val start = items.size
+        items.addAll(newItems)
+        notifyItemRangeInserted(start, newItems.size)
+    }
 }

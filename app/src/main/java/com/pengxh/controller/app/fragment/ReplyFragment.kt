@@ -7,11 +7,18 @@ import android.view.ViewGroup
 import com.pengxh.controller.app.adapter.ReplyHistoryAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentReplyBinding
+import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.utils.CommandHistoryStore
 
-class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>(){
+class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
+
+    private companion object {
+        const val PAGE_SIZE = 20
+    }
 
     private lateinit var adapter: ReplyHistoryAdapter
+    private val allRecords = mutableListOf<CommandRecord>()
+    private var loadedCount = 0
 
     override fun initViewBinding(
         inflater: LayoutInflater,
@@ -21,13 +28,40 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>(){
     }
 
     override fun setupTopBarLayout() {
-        
+
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
-        adapter = ReplyHistoryAdapter(CommandHistoryStore.load())
+        adapter = ReplyHistoryAdapter()
         binding.recyclerView.adapter = adapter
+        refreshData()
+    }
+
+    private fun refreshData() {
+        allRecords.clear()
+        allRecords.addAll(CommandHistoryStore.load())
+        loadedCount = 0
+        adapter.refresh(emptyList())
+        binding.refreshView.resetNoMoreData()
+        loadNextPage()
+        binding.refreshView.finishRefresh()
+    }
+
+    private fun loadNextPage() {
+        if (loadedCount >= allRecords.size) {
+            binding.refreshView.finishLoadMoreWithNoMoreData()
+            return
+        }
+        val end = (loadedCount + PAGE_SIZE).coerceAtMost(allRecords.size)
+        val page = allRecords.subList(loadedCount, end).toList()
+        loadedCount = end
+        adapter.append(page)
         refreshEmpty()
+        if (loadedCount >= allRecords.size) {
+            binding.refreshView.finishLoadMoreWithNoMoreData()
+        } else {
+            binding.refreshView.finishLoadMore()
+        }
     }
 
     private fun refreshEmpty() {
@@ -35,11 +69,17 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>(){
     }
 
     override fun observeRequestState() {
-        
+
     }
 
     override fun initEvent() {
-        
+        binding.refreshView.setOnRefreshListener {
+            refreshData()
+        }
+
+        binding.refreshView.setOnLoadMoreListener {
+            loadNextPage()
+        }
     }
 
     private fun confirmClear() {
