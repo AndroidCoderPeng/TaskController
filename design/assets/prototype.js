@@ -100,6 +100,8 @@
     catch (e) { try { location.hash = screen; } catch (e2) { /* file:// 下忽略 */ } }
   }
 
+  const TAB_SCREENS = ['panel', 'history', 'settings'];
+
   function goto(screen, noHistory) {
     if (!$('.screen[data-screen="' + screen + '"]')) return;
     if (state.screen === screen) { syncHash(screen); return; }
@@ -111,6 +113,11 @@
     $$('.nav-item').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.goto === screen);
     });
+    // 底部 tab 高亮；扫码页为推入式独立页，隐藏 tabbar
+    $$('.tab-item').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.goto === screen);
+    });
+    $('.phone').classList.toggle('no-tabbar', TAB_SCREENS.indexOf(screen) === -1);
     const active = $('.screen.is-active .scroll');
     if (active) active.scrollTop = 0;
     syncHash(screen);
@@ -357,8 +364,6 @@
     applyTheme(!document.body.classList.contains('dark'));
   });
 
-  $('#historyBtn').addEventListener('click', function () { goto('history'); });
-  $('#toHistoryBtn').addEventListener('click', function () { goto('history'); });
   $('#toScanBtn').addEventListener('click', function () { goto('scan'); });
   $('#scanBtn').addEventListener('click', simulateScan);
   $('#bindBtn').addEventListener('click', confirmBind);

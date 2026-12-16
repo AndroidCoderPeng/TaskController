@@ -95,14 +95,6 @@
               <p class="appbar-sub" id="panelDate">2026年12月15日 星期二</p>
               <h1 class="appbar-title">远程指令</h1>
             </div>
-            <div class="appbar-actions">
-              <button class="icon-btn" id="historyBtn" aria-label="命令历史">
-                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.6l4 2.3-1 1.7-5-2.9V6h2z" fill="currentColor"/></svg>
-              </button>
-              <button class="icon-btn" data-goto="settings" aria-label="设置">
-                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 15.5A3.5 3.5 0 1115.5 12 3.5 3.5 0 0112 15.5zm7.4-2.6a7.7 7.7 0 000-1.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.6-.9L15 3H9l-.4 2.2a7.6 7.6 0 00-1.6.9l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 000 1.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.6.9L9 21h6l.4-2.2a7.6 7.6 0 001.6-.9l2.4 1 2-3.4z" fill="currentColor"/></svg>
-              </button>
-            </div>
           </header>
 
           <div class="scroll">
@@ -157,9 +149,6 @@
 
             <div class="section-head">
               <h2>远程指令 <span class="badge" id="cmdCount">10</span></h2>
-              <div class="section-actions">
-                <button class="link-btn" id="toHistoryBtn">历史</button>
-              </div>
             </div>
 
             <div class="notice-card">
@@ -276,9 +265,11 @@
 
         <!-- ================= 命令历史 ================= -->
         <section class="screen" data-screen="history">
-          <header class="appbar appbar-nav">
-            <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
-            <div class="appbar-text"><h1 class="appbar-title">命令历史</h1></div>
+          <header class="appbar">
+            <div class="appbar-text">
+              <p class="appbar-sub">指令下发与回执记录</p>
+              <h1 class="appbar-title">命令历史</h1>
+            </div>
             <div class="appbar-actions">
               <button class="icon-btn" id="clearHistoryBtn" aria-label="清空历史">
                 <svg viewBox="0 0 24 24" width="19" height="19"><path d="M6 7h12l-1 13H7zm3-3h6l1 2H8zM4 7h16v2H4z" fill="currentColor"/></svg>
@@ -336,9 +327,11 @@
 
         <!-- ================= 设置关于 ================= -->
         <section class="screen" data-screen="settings">
-          <header class="appbar appbar-nav">
-            <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
-            <div class="appbar-text"><h1 class="appbar-title">设置</h1></div>
+          <header class="appbar">
+            <div class="appbar-text">
+              <p class="appbar-sub">绑定信息与发送策略</p>
+              <h1 class="appbar-title">设置</h1>
+            </div>
           </header>
 
           <div class="scroll">
@@ -417,6 +410,22 @@
         </section>
 
       </div><!-- /viewport -->
+
+      <!-- ============ 底部 3 tab：远程指令 / 历史 / 设置 ============ -->
+      <nav class="tabbar" id="tabbar">
+        <button class="tab-item is-active" data-goto="panel" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 4h16v3H4zm0 6h16v3H4zm0 6h10v3H4z" fill="currentColor"/></svg>
+          <span>远程指令</span>
+        </button>
+        <button class="tab-item" data-goto="history" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.6l4 2.3-1 1.7-5-2.9V6h2z" fill="currentColor"/></svg>
+          <span>历史</span>
+        </button>
+        <button class="tab-item" data-goto="settings" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15.5A3.5 3.5 0 1115.5 12 3.5 3.5 0 0112 15.5zm7.4-2.6a7.7 7.7 0 000-1.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.6-.9L15 3H9l-.4 2.2a7.6 7.6 0 00-1.6.9l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 000 1.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.6.9L9 21h6l.4-2.2a7.6 7.6 0 001.6-.9l2.4 1 2-3.4z" fill="currentColor"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
 
       <!-- ============ 弹层：置于机身内，随机身裁切 ============ -->
 

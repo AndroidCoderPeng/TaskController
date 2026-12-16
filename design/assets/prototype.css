@@ -1195,3 +1195,28 @@ body.dark #themeBtn .ico-sun { display: none; }
 
 /* ---- 设置页：只读值 ---- */
 .row-value.mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+
+/* ---- 底部 3 tab：远程指令 / 历史 / 设置 ---- */
+.tabbar {
+  flex: 0 0 auto;
+  display: flex;
+  height: 62px;
+  background: var(--surface);
+  border-top: 1px solid var(--hairline);
+  z-index: 20;
+}
+/* 扫码页是推入式的独立页，隐藏底部 tab */
+.phone.no-tabbar .tabbar { display: none; }
+.tab-item {
+  flex: 1 1 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: transparent; color: var(--text-3);
+  font-size: 10.5px; font-weight: 600; cursor: pointer;
+  transition: color .18s var(--ease);
+}
+.tab-item svg { flex: 0 0 auto; }
+@media (hover: hover) and (pointer: fine) {
+  .tab-item:hover { color: var(--text-2); }
+}
+.tab-item.is-active { color: var(--primary); }
+.tab-item:active { opacity: .62; }

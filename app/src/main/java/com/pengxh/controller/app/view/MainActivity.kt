@@ -2,9 +2,9 @@ package com.pengxh.controller.app.view
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,7 +12,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.viewpager2.widget.ViewPager2
 import com.google.gson.JsonObject
 import com.pengxh.controller.app.R
 import com.pengxh.controller.app.adapter.RemoteCmdAdapter
@@ -65,6 +67,8 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     private val kTag = "MainActivity"
     private val permissionsCode = 10001
+    private val fragments = arrayOfNulls<Fragment>(3)
+
     private val qrcodeContract by lazy { ActivityResultContracts.StartActivityForResult() }
     private val offset by lazy { resources.getDimensionPixelOffset(R.dimen.margin) }
     private lateinit var session: MqttSession
@@ -131,14 +135,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.CAMERA
         )
-
-        val additionalPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            emptyList<String>()
-        } else {
-            // Android 12以下使用传统蓝牙权限
-            emptyList<String>()
-        }
-        return commonPermissions + additionalPermissions
+        return commonPermissions
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
@@ -151,6 +148,23 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
                 *permissions
             )
         }
+
+//        binding.viewPager.adapter = TabPageViewAdapter(supportFragmentManager, fragmentPages)
+        val iconColorStateList = ColorStateList(
+            arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf(),
+                intArrayOf(),
+                intArrayOf()
+            ),
+            intArrayOf(
+                getColor(R.color.theme_color),
+                getColor(R.color.text_default_color),
+                getColor(R.color.text_default_color),
+                getColor(R.color.text_default_color)
+            )
+        )
+        binding.bottomNavigation.itemIconTintList = iconColorStateList
 
         session = MqttSession(this)
         cmdAdapter = RemoteCmdAdapter(cmds) {
@@ -250,6 +264,22 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun initEvent() {
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
+            binding.viewPager.currentItem = when (item.itemId) {
+                R.id.nav_command -> 0
+                R.id.nav_reply -> 1
+                R.id.nav_setting -> 2
+                else -> return@setOnItemSelectedListener false
+            }
+            true
+        }
+
+        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                binding.bottomNavigation.menu.getItem(position).isChecked = true
+            }
+        })
+
         binding.scanDeviceButton.setOnClickListener {
             Intent(this, ScanQrCodeActivity::class.java).apply {
                 qrcodeLauncher.launch(this)
