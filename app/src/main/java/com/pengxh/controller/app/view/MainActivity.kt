@@ -2,6 +2,7 @@ package com.pengxh.controller.app.view
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -69,6 +70,7 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     // cmdId -> cmd，回执只带 re=cmdId，用它反查是哪条指令
     private val pendingCmds = mutableMapOf<String, String>()
+    private val receivedImages = HashMap<String, ByteArray>()
 
     override fun initViewBinding(): ActivityMainBinding {
         return ActivityMainBinding.inflate(layoutInflater)
@@ -201,6 +203,12 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         session.onMessage(json)
     }
 
+    override fun onImage(msgId: String, bytes: ByteArray) {
+        receivedImages[msgId] = bytes
+        Log.d(kTag, "收到截图 msgId=$msgId，大小 ${bytes.size} 字节")
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return
+    }
+
     override fun onConnectionLost() {
         binding.stateTextView.text = "离线"
         binding.connectStateView.text = "连接已断开"
@@ -208,10 +216,13 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         binding.stateTextView.setTextColor(getColor(R.color.failure_color))
     }
 
-    override fun onReceipt(cmdId: String, state: String, text: String) {
+    override fun onReceipt(cmdId: String, state: String, text: String, image: JsonObject?) {
         val cmd = pendingCmds.remove(cmdId) ?: return
         cmdAdapter.updateState(cmd, state)
-        Log.d(kTag, "回执 $cmd -> $state: $text")
+        val msgId = image?.get("msgId")?.takeIf {
+            it.isJsonPrimitive
+        }?.asString
+        Log.d(kTag, "回执 $cmd -> $state: $text${if (msgId != null) " image=$msgId" else ""}")
     }
 
     override fun onEvent(frame: EventFrame) {

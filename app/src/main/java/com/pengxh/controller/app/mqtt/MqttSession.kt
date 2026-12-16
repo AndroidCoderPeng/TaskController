@@ -16,7 +16,7 @@ class MqttSession(private val listener: SessionListener) {
     private val kTag = "MqttSession"
 
     interface SessionListener {
-        fun onReceipt(cmdId: String, state: String, text: String)
+        fun onReceipt(cmdId: String, state: String, text: String, image: JsonObject?)
         fun onEvent(frame: EventFrame)
         fun onStateSnapshot(json: JsonObject)
     }
@@ -27,7 +27,10 @@ class MqttSession(private val listener: SessionListener) {
             val cmdId = json.get("re")?.asString ?: return
             val state = json.get("state")?.asString ?: return
             val text = json.get("text")?.asString ?: ""
-            listener.onReceipt(cmdId, state, text)
+            val image = json.get("image")?.takeIf {
+                it.isJsonObject
+            }?.asJsonObject
+            listener.onReceipt(cmdId, state, text, image)
             return
         }
 

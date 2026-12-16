@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.pengxh.controller.app.mqtt.codec.ChunkAssembler
 import com.pengxh.controller.app.mqtt.codec.MqttCipher
 import com.pengxh.controller.app.mqtt.codec.MqttCounterStore
 import com.pengxh.controller.app.mqtt.codec.MqttFrame
@@ -34,6 +35,7 @@ object MqttTransport {
     interface TransportListener {
         fun onConnected()
         fun onMessage(json: JsonObject)
+        fun onImage(msgId: String, bytes: ByteArray)
         fun onConnectionLost()
     }
 
@@ -48,6 +50,7 @@ object MqttTransport {
     private var listener: TransportListener? = null
     private var client: MqttAsyncClient? = null
     private var cipher: MqttCipher? = null
+    private val assembler = ChunkAssembler()
     private var roomId = ""
     private var ctlId = ""
 
@@ -126,12 +129,23 @@ object MqttTransport {
 
         override fun messageArrived(topic: String, message: MqttMessage) {
             val frame = cipher?.open(message.payload, Direction.UP) ?: return
-            if (frame !is MqttFrame.Message) return
-            val json = runCatching {
-                JsonParser.parseString(frame.json).asJsonObject
-            }.getOrNull() ?: return
-            scope.launch {
-                listener?.onMessage(json)
+            when (frame) {
+                is MqttFrame.Message -> {
+                    val json = runCatching {
+                        JsonParser.parseString(frame.json).asJsonObject
+                    }.getOrNull() ?: return
+                    scope.launch {
+                        listener?.onMessage(json)
+                    }
+                }
+
+                is MqttFrame.Chunk -> {
+                    val full = assembler.feed(frame) ?: return
+                    val msgId = frame.msgId.joinToString("") { "%02x".format(it) }
+                    scope.launch {
+                        listener?.onImage(msgId, full)
+                    }
+                }
             }
         }
 
@@ -167,5 +181,6 @@ object MqttTransport {
         client?.disconnectForcibly(0, 1_000)
         client?.close()
         client = null
+        assembler.clear()
     }
 }
