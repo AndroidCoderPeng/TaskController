@@ -59,6 +59,7 @@
                             android:id="@+id/deviceIdView"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/margin_half"
                             android:hint="未绑定"
                             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall.Emphasized"
                             android:textColor="@color/text_default_color" />
@@ -87,7 +88,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="@dimen/margin_2x"
+                    android:layout_marginTop="@dimen/margin"
                     android:background="@color/border_color" />
 
                 <LinearLayout
@@ -113,6 +114,7 @@
                             android:id="@+id/connectStateView"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margin_2x"
                             android:gravity="end"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                             android:textColor="@color/success_color"
@@ -136,35 +138,13 @@
                             android:id="@+id/brokerView"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margin_2x"
                             android:ellipsize="end"
                             android:gravity="end"
                             android:maxLines="1"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                             android:textColor="@color/text_secondary_color"
                             tools:text="ssl://broker.emqx.io:8883" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/margin_half"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="最后心跳"
-                            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/text_secondary_color" />
-
-                        <TextView
-                            android:id="@+id/heartbeatView"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="end"
-                            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                            android:textColor="@color/text_secondary_color"
-                            tools:text="刚刚" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -183,6 +163,7 @@
                             android:id="@+id/ctlIdView"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/margin_2x"
                             android:gravity="end"
                             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                             android:textColor="@color/text_secondary_color"

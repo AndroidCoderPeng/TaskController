@@ -50,7 +50,7 @@ class MqttSession(private val listener: SessionListener) {
     // 构建指令信封明文（下发前调用，交给 MqttTransport.publish）
     fun buildCommand(cmd: String, args: JsonObject = JsonObject()): String {
         val from = "ctl-" + AppConfig.loadString(Constant.MQTT_CTL_ID_KEY)
-        val to = "dt-" + AppConfig.loadString(Constant.MQTT_EXEC_ID_KEY)
+        val to = AppConfig.loadString(Constant.MQTT_EXEC_ID_KEY)
         val cmdId = UUID.randomUUID().toString()
         val n = AppConfig.loadLong(Constant.MQTT_COUNTER_KEY, 0L) + 1
         return JsonObject().apply {
