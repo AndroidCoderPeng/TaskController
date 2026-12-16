@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import com.pengxh.controller.app.BuildConfig
@@ -18,6 +17,7 @@ import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.Constant
 import com.pengxh.controller.app.view.MainActivity
 import com.pengxh.controller.app.view.ScanQrCodeActivity
+import com.pengxh.controller.app.widgets.SettingItemView
 
 class SettingFragment : KotlinBaseFragment<FragmentSettingBinding>() {
 
@@ -93,18 +93,19 @@ class SettingFragment : KotlinBaseFragment<FragmentSettingBinding>() {
         val current = AppConfig.loadInt(Constant.COMMAND_TIMEOUT_KEY, DEFAULT_TIMEOUT_SECONDS)
         requireActivity().showActionSheet(R.layout.sheet_select_timeout) { view, dialog ->
             val sheetBinding = SheetSelectTimeoutBinding.bind(view)
-            val rows = listOf(
-                Triple(60, sheetBinding.option60, sheetBinding.check60),
-                Triple(120, sheetBinding.option120, sheetBinding.check120),
-                Triple(180, sheetBinding.option180, sheetBinding.check180),
-                Triple(300, sheetBinding.option300, sheetBinding.check300)
-            )
-            rows.forEach { (seconds, row, check) ->
-                check.visibility = if (seconds == current) View.VISIBLE else View.INVISIBLE
-                row.setOnClickListener {
-                    applyTimeout(seconds)
-                    dialog.dismiss()
+            listOf(60, 120, 180, 240, 300).forEach { seconds ->
+                val item = SettingItemView(requireContext()).apply {
+                    title = "$seconds 秒"
+                    itemRightType = SettingItemView.TYPE_SWITCH
+                    switchView.isClickable = false
+                    switchView.isFocusable = false
+                    setOnClickListener {
+                        applyTimeout(seconds)
+                        dialog.dismiss()
+                    }
                 }
+                item.switchView.isChecked = seconds == current
+                sheetBinding.optionsLayout.addView(item)
             }
             sheetBinding.cancelButton.setOnClickListener { dialog.dismiss() }
         }

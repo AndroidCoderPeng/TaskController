@@ -39,145 +39,25 @@
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:textColor="@color/text_secondary_color" />
 
+        <!-- 5 个 相同的 item 换成一个容器 -->
         <LinearLayout
+            android:id="@+id/optionsLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_2x"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/option60"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="@dimen/dp_12">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="60 秒"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="@color/text_default_color" />
-
-                <TextView
-                    android:id="@+id/check60"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✓"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
-                    android:textColor="@color/theme_color"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/border_color" />
-
-            <LinearLayout
-                android:id="@+id/option120"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="@dimen/dp_12">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="120 秒"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="@color/text_default_color" />
-
-                <TextView
-                    android:id="@+id/check120"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✓"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
-                    android:textColor="@color/theme_color"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/border_color" />
-
-            <LinearLayout
-                android:id="@+id/option180"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="@dimen/dp_12">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="180 秒"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="@color/text_default_color" />
-
-                <TextView
-                    android:id="@+id/check180"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✓"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
-                    android:textColor="@color/theme_color"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/border_color" />
-
-            <LinearLayout
-                android:id="@+id/option300"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="@dimen/dp_12">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="300 秒"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                    android:textColor="@color/text_default_color" />
-
-                <TextView
-                    android:id="@+id/check300"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✓"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
-                    android:textColor="@color/theme_color"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </LinearLayout>
+            android:divider="@drawable/divider_line"
+            android:orientation="vertical"
+            android:showDividers="middle" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancelButton"
-            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_2x"
+            android:layout_marginTop="@dimen/margin"
+            android:backgroundTint="@color/back_ground_color"
+            android:insetTop="2dp"
+            android:insetBottom="2dp"
             android:text="取消"
             android:textColor="@color/text_secondary_color"
-            app:cornerRadius="@dimen/radius"
-            app:strokeColor="@color/border_color" />
+            app:cornerRadius="@dimen/radius" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

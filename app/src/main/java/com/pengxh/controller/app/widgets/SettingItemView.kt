@@ -23,11 +23,11 @@ class SettingItemView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
     companion object {
-        private const val TYPE_NONE = 0
-        private const val TYPE_ICON = 1
-        private const val TYPE_ARROW = 2
-        private const val TYPE_SWITCH = 3
-        private const val TYPE_TEXT = 4
+        const val TYPE_NONE = 0
+        const val TYPE_ICON = 1
+        const val TYPE_ARROW = 2
+        const val TYPE_SWITCH = 3
+        const val TYPE_TEXT = 4
     }
 
     // 0 表示尚未计算最小行高
@@ -51,6 +51,15 @@ class SettingItemView @JvmOverloads constructor(
         set(value) {
             descView.text = value
             descView.visibility = if (value.isEmpty()) GONE else VISIBLE
+        }
+
+    var itemRightType: Int = TYPE_NONE
+        set(value) {
+            field = value
+            rightIconView.visibility =
+                if (value == TYPE_ICON || value == TYPE_ARROW) VISIBLE else GONE
+            switchView.visibility = if (value == TYPE_SWITCH) VISIBLE else GONE
+            rightTextView.visibility = if (value == TYPE_TEXT) VISIBLE else GONE
         }
 
     var rightText: CharSequence
@@ -158,7 +167,9 @@ class SettingItemView @JvmOverloads constructor(
                 this.cornerRadius = cornerRadius
             }
 
-            when (ta.getInt(R.styleable.SettingItemView_itemRightType, TYPE_NONE)) {
+            val rightType = ta.getInt(R.styleable.SettingItemView_itemRightType, TYPE_NONE)
+            itemRightType = rightType
+            when (rightType) {
                 TYPE_ICON, TYPE_ARROW -> {
                     val rightIconRes =
                         ta.getResourceId(R.styleable.SettingItemView_itemRightIcon, 0)
