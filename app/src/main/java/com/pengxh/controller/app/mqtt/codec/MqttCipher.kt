@@ -37,11 +37,6 @@ class MqttCipher(
 
     // 加密帧字节为封套
     fun seal(frame: ByteArray, direction: Direction): ByteArray {
-        // TODO(两端联调): 这里的 n 来自 counterStore.next()，写入密文头并参与 AAD 与 nonce。
-        //  上层构造指令信封 CommandFrame.n 时若也读写同一个 MQTT_COUNTER_KEY，
-        //  需确认两处 n 是否必须一致（受控端 RemoteCommandDispatcher 的校验口径）。
-        //  若不一致会导致拒收：联调时重点核对受控端是按密文头 n 还是信封 n 做重放校验。
-        //  验证后再决定是否拆分 counter 来源或让上层复用本方法产出的 n。
         val n = counterStore.next()
         val header = ByteBuffer.allocate(HEADER_BYTES)
             .put(VERSION.toByte())

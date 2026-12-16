@@ -260,7 +260,7 @@ object MqttTransport {
         val c = client ?: return@withContext false
         val cp = cipher ?: return@withContext false
         try {
-            val envelope = cp.seal(json.toByteArray(Charsets.UTF_8), Direction.DOWN)
+            val envelope = cp.seal(MqttFrame.buildMessage(json), Direction.DOWN)
             c.publish(
                 "dt/$roomId/down",
                 MqttMessage(envelope).apply { qos = 1 }
