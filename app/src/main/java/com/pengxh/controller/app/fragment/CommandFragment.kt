@@ -103,17 +103,19 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
     }
 
     override fun onConnected() {
-        binding.stateTextView.text = "在线"
-        binding.connectStateView.text = "MQTT 已连接"
         binding.stateCardView.setCardBackgroundColor(requireContext().getColor(R.color.success_soft_color))
+        binding.stateTextView.text = "在线"
         binding.stateTextView.setTextColor(requireContext().getColor(R.color.success_color))
+        binding.connectStateView.text = "MQTT 已连接"
+        binding.connectStateView.setTextColor(requireContext().getColor(R.color.success_color))
     }
 
     override fun onDisconnected() {
-        binding.stateTextView.text = "离线"
-        binding.connectStateView.text = "连接已断开"
         binding.stateCardView.setCardBackgroundColor(requireContext().getColor(R.color.failure_soft_color))
+        binding.stateTextView.text = "离线"
         binding.stateTextView.setTextColor(requireContext().getColor(R.color.failure_color))
+        binding.connectStateView.text = "连接已断开"
+        binding.connectStateView.setTextColor(requireContext().getColor(R.color.failure_color))
     }
 
     override fun onCommandState(cmd: String, state: String) {
