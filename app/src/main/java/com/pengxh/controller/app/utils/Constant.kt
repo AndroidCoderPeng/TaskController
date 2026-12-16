@@ -12,5 +12,6 @@ object Constant {
     const val MQTT_BROKER_KEY = "MQTT_BROKER_KEY"     // Broker URI（含协议与端口）
     const val MQTT_USERNAME_KEY = "MQTT_USERNAME_KEY" // Broker 认证用户名，空 = 无认证
     const val MQTT_PASSWORD_KEY = "MQTT_PASSWORD_KEY" // Broker 认证密码
-    const val MQTT_COUNTER_KEY = "MQTT_COUNTER_KEY"   // 发送计数器，同步落盘防 nonce 复用
+    const val MQTT_COUNTER_KEY = "MQTT_COUNTER_KEY" // 发送计数器，同步落盘防 nonce 复用
+    const val MQTT_CTL_ID_KEY = "MQTT_CTL_ID_KEY"   // 本端标识，clientId/from 派生用，首次生成
 }

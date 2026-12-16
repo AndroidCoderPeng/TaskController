@@ -196,12 +196,12 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
         val username = obj.optString("username", "")
         val password = obj.optString("password", "")
 
-        AppConfig.saveString(this, Constant.MQTT_ROOM_ID_KEY, roomId)
-        AppConfig.saveString(this, Constant.MQTT_PSK_KEY, psk)
-        AppConfig.saveString(this, Constant.MQTT_EXEC_ID_KEY, execId)
-        AppConfig.saveString(this, Constant.MQTT_BROKER_KEY, broker)
-        AppConfig.saveString(this, Constant.MQTT_USERNAME_KEY, username)
-        AppConfig.saveString(this, Constant.MQTT_PASSWORD_KEY, password)
+        AppConfig.saveString(Constant.MQTT_ROOM_ID_KEY, roomId)
+        AppConfig.saveString(Constant.MQTT_PSK_KEY, psk)
+        AppConfig.saveString(Constant.MQTT_EXEC_ID_KEY, execId)
+        AppConfig.saveString(Constant.MQTT_BROKER_KEY, broker)
+        AppConfig.saveString(Constant.MQTT_USERNAME_KEY, username)
+        AppConfig.saveString(Constant.MQTT_PASSWORD_KEY, password)
     }
 
     override fun onDestroy() {
