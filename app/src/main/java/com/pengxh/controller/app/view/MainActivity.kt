@@ -11,23 +11,64 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import com.google.gson.JsonObject
 import com.pengxh.controller.app.R
+import com.pengxh.controller.app.adapter.RemoteCmdAdapter
 import com.pengxh.controller.app.base.KotlinBaseActivity
 import com.pengxh.controller.app.databinding.ActivityMainBinding
 import com.pengxh.controller.app.extensions.show
+import com.pengxh.controller.app.model.RemoteCmd
+import com.pengxh.controller.app.mqtt.MqttSession
+import com.pengxh.controller.app.mqtt.MqttTransport
+import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
+import com.pengxh.controller.app.mqtt.protocol.EventFrame
+import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.Constant
 import com.pengxh.controller.app.utils.CustomWorkdayManager
+import com.pengxh.controller.app.utils.GridSpacingItemDecoration
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 import pub.devrel.easypermissions.EasyPermissions
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
 class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
-    EasyPermissions.PermissionCallbacks {
+    EasyPermissions.PermissionCallbacks, MqttTransport.TransportListener,
+    MqttSession.SessionListener {
+
+    companion object {
+        private val CMD_DESC = mapOf(
+            "CLOCK_IN" to "触发一次打卡（不可自动重试）",
+            "START_TASK" to "启动循环任务",
+            "STOP_TASK" to "停止循环任务（仅当天）",
+            "RECYCLE_ON" to "开启周期循环标志位",
+            "RECYCLE_OFF" to "永久暂停循环，直到再次开启",
+            "SCREEN_OFF" to "开启伪装灭屏模式",
+            "SCREEN_ON" to "退出伪装灭屏模式",
+            "ATTENDANCE_LOG" to "导出当天考勤记录",
+            "STATUS" to "查询任务/服务/电量/版本",
+            "SCREENSHOT" to "截取目标应用屏幕并回传"
+        )
+
+        fun buildCmdList(): MutableList<RemoteCmd> {
+            return CommandPolicy.entries.mapTo(mutableListOf()) {
+                RemoteCmd(it.cmd, CMD_DESC[it.cmd] ?: it.cmd)
+            }
+        }
+    }
 
     private val kTag = "MainActivity"
     private val permissionsCode = 10001
     private val qrcodeContract by lazy { ActivityResultContracts.StartActivityForResult() }
+    private val offset by lazy { resources.getDimensionPixelOffset(R.dimen.margin) }
+    private lateinit var session: MqttSession
+    private lateinit var cmdAdapter: RemoteCmdAdapter
+    private val cmds = buildCmdList()
+
+    // cmdId -> cmd，回执只带 re=cmdId，用它反查是哪条指令
+    private val pendingCmds = mutableMapOf<String, String>()
 
     override fun initViewBinding(): ActivityMainBinding {
         return ActivityMainBinding.inflate(layoutInflater)
@@ -105,6 +146,80 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
                 *permissions
             )
         }
+
+        session = MqttSession(this)
+        cmdAdapter = RemoteCmdAdapter(cmds) {
+            sendCommand(it)
+        }
+        binding.recyclerView.apply {
+            adapter = cmdAdapter
+            addItemDecoration(GridSpacingItemDecoration(2, offset, false))
+        }
+        binding.taskCountView.text = cmds.size.toString()
+
+        refreshDeviceCard()
+        MqttTransport.start(this, this)
+    }
+
+    private fun sendCommand(item: RemoteCmd) {
+        if (AppConfig.loadString(Constant.MQTT_ROOM_ID_KEY).isEmpty()) {
+            "请先扫码绑定设备".show(this)
+            return
+        }
+        val json = session.buildCommand(item.cmd)
+        val cmdId = runCatching {
+            JSONObject(json).optString("cmdId", "")
+        }.getOrDefault("")
+        if (cmdId.isNotEmpty()) pendingCmds[cmdId] = item.cmd
+        cmdAdapter.updateState(item.cmd, "发送中")
+        lifecycleScope.launch {
+            val ok = MqttTransport.publish(json)
+            if (!ok) {
+                cmdAdapter.updateState(item.cmd, "待发送")
+                "指令下发失败".show(this@MainActivity)
+            }
+        }
+    }
+
+    private fun refreshDeviceCard() {
+        val execId = AppConfig.loadString(Constant.MQTT_EXEC_ID_KEY)
+        val ctlId = AppConfig.loadString(Constant.MQTT_CTL_ID_KEY)
+        val broker = AppConfig.loadString(Constant.MQTT_BROKER_KEY)
+        binding.deviceIdView.text = execId.take(8).ifEmpty { getString(R.string.app_name) }
+        binding.ctlIdView.text = if (ctlId.isEmpty()) "" else "ctl-${ctlId.take(4)}"
+        binding.brokerView.text = broker
+    }
+
+    override fun onConnected() {
+        binding.stateTextView.text = "在线"
+        binding.connectStateView.text = "MQTT 已连接"
+        binding.stateCardView.setCardBackgroundColor(getColor(R.color.success_soft_color))
+        binding.stateTextView.setTextColor(getColor(R.color.success_color))
+    }
+
+    override fun onMessage(json: JsonObject) {
+        session.onMessage(json)
+    }
+
+    override fun onConnectionLost() {
+        binding.stateTextView.text = "离线"
+        binding.connectStateView.text = "连接已断开"
+        binding.stateCardView.setCardBackgroundColor(getColor(R.color.failure_soft_color))
+        binding.stateTextView.setTextColor(getColor(R.color.failure_color))
+    }
+
+    override fun onReceipt(cmdId: String, state: String, text: String) {
+        val cmd = pendingCmds.remove(cmdId) ?: return
+        cmdAdapter.updateState(cmd, state)
+        Log.d(kTag, "回执 $cmd -> $state: $text")
+    }
+
+    override fun onEvent(frame: EventFrame) {
+        Log.d(kTag, "事件 ${frame.event}: ${frame.title} - ${frame.text}")
+    }
+
+    override fun onStateSnapshot(json: JsonObject) {
+        Log.d(kTag, "state 快照: $json")
     }
 
     override fun observeRequestState() {
@@ -116,6 +231,10 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             Intent(this, ScanQrCodeActivity::class.java).apply {
                 qrcodeLauncher.launch(this)
             }
+        }
+
+        binding.historyView.setOnClickListener {
+            "命令历史页面待实现".show(this)
         }
     }
 
@@ -148,5 +267,10 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 //                    finish()
 //                }
 //            }).build().show()
+    }
+
+    override fun onDestroy() {
+        MqttTransport.stop()
+        super.onDestroy()
     }
 }
