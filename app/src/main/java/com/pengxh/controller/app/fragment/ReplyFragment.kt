@@ -4,16 +4,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
-import com.pengxh.controller.app.R
-import com.pengxh.controller.app.adapter.CommandHistoryAdapter
+import com.pengxh.controller.app.adapter.ReplyHistoryAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentReplyBinding
 import com.pengxh.controller.app.utils.CommandHistoryStore
 
 class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>(){
 
-    private lateinit var adapter: CommandHistoryAdapter
+    private lateinit var adapter: ReplyHistoryAdapter
 
     override fun initViewBinding(
         inflater: LayoutInflater,
@@ -27,7 +25,7 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>(){
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
-        adapter = CommandHistoryAdapter(CommandHistoryStore.load())
+        adapter = ReplyHistoryAdapter(CommandHistoryStore.load())
         binding.recyclerView.adapter = adapter
         refreshEmpty()
     }

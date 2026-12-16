@@ -12,9 +12,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-class CommandHistoryAdapter(
+class ReplyHistoryAdapter(
     private val items: List<CommandRecord>
-) : RecyclerView.Adapter<CommandHistoryAdapter.VH>() {
+) : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
 
     private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
 
