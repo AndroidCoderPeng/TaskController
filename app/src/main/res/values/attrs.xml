@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="ScanLineView">
+        <!-- 定位角描边与扫描线颜色 -->
+        <attr name="strokeColor" format="color" />
+        <!-- 定位角圆角半径 -->
+        <attr name="cornerRadius" format="dimension" />
+    </declare-styleable>
+</resources>

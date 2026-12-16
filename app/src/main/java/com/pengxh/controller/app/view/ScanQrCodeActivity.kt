@@ -1,6 +1,7 @@
 package com.pengxh.controller.app.view
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.annotation.OptIn
@@ -12,14 +13,16 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.pengxh.controller.app.databinding.ActivityScanQrCodeBinding
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.pengxh.controller.app.base.KotlinBaseActivity
+import com.pengxh.controller.app.databinding.ActivityScanQrCodeBinding
 import java.util.concurrent.Executors
 
 class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
@@ -33,15 +36,23 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
         BarcodeScanning.getClient(options)
     }
     private var camera: Camera? = null
-    private var isLightOpen = false
 
     override fun initViewBinding(): ActivityScanQrCodeBinding {
         return ActivityScanQrCodeBinding.inflate(layoutInflater)
     }
 
     override fun setupTopBarLayout() {
-        val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-        insetsController.hide(WindowInsetsCompat.Type.statusBars())
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootView) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(view.paddingLeft, systemBars.top, view.paddingRight, systemBars.bottom)
+            insets
+        }
+
+        WindowInsetsControllerCompat(window, binding.rootView).isAppearanceLightStatusBars = true
+        binding.toolbar.setNavigationOnClickListener { finish() }
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
@@ -100,12 +111,7 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
     }
 
     override fun initEvent() {
-        binding.closeCameraView.setOnClickListener { finish() }
 
-        binding.openLightView.setOnClickListener {
-            isLightOpen = !isLightOpen
-            camera?.cameraControl?.enableTorch(isLightOpen)
-        }
     }
 
     override fun onDestroy() {
