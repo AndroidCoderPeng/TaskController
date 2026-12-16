@@ -251,7 +251,8 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     private val qrcodeLauncher = registerForActivityResult(qrcodeContract) { result ->
         if (result.resultCode == RESULT_OK) {
-            Log.d(kTag, "凭证已保存，刷新数据")
+            refreshDeviceCard()
+            MqttTransport.start(this, this)
         }
     }
 
