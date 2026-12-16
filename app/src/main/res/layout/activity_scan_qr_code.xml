@@ -18,6 +18,59 @@
         app:titleTextAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
         app:titleTextColor="@color/text_default_color" />
 
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margin_2x"
+        app:cardBackgroundColor="@color/theme_soft_color"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/dp_12"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_info_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dp_12"
+                android:text="在 DailyTask 打开「设备绑定」展示二维码，用本 App 扫描即可完成绑定。"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="@color/theme_color" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_marginVertical="@dimen/margin_4x"
+        app:cardBackgroundColor="@color/theme_soft_color"
+        app:cardCornerRadius="@dimen/radius_3x"
+        app:strokeWidth="0dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.camera.view.PreviewView
+                android:id="@+id/previewView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <com.pengxh.controller.app.widgets.ScanLineView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:cornerRadius="@dimen/radius_3x"
+                app:strokeColor="@color/theme_color" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -27,59 +80,6 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/margin_2x"
-                app:cardBackgroundColor="@color/theme_soft_color"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="@dimen/dp_12"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_info_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/dp_12"
-                        android:text="在 DailyTask 打开「设备绑定」展示二维码，用本 App 扫描即可完成绑定。"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="@color/theme_color" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="280dp"
-                android:layout_height="280dp"
-                android:layout_marginVertical="@dimen/margin_4x"
-                app:cardBackgroundColor="@color/theme_soft_color"
-                app:cardCornerRadius="@dimen/radius_3x"
-                app:strokeWidth="0dp">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <androidx.camera.view.PreviewView
-                        android:id="@+id/previewView"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <com.pengxh.controller.app.widgets.ScanLineView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        app:cornerRadius="@dimen/radius_3x"
-                        app:strokeColor="@color/theme_color" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:id="@+id/resultContainer"
