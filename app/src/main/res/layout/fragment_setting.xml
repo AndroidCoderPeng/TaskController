@@ -1,6 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/back_ground_color"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/padding_2x"
+    android:paddingTop="@dimen/dp_12"
+    android:paddingBottom="@dimen/margin_2x">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 绑定信息 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_half"
+            android:text="绑定信息"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
+            android:textColor="#ABABAB" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/white"
+            app:strokeColor="@color/border_color">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_line"
+                android:dividerPadding="@dimen/padding_2x"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/bindItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="重新扫码将替换当前受控端"
+                    app:itemIcon="@drawable/ic_main_scan"
+                    app:itemRightText="未绑定"
+                    app:itemRightTextColor="@color/theme_color"
+                    app:itemRightType="text"
+                    app:itemTitle="扫码绑定" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/deviceIdItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemRightText="未绑定"
+                    app:itemRightTextColor="@color/text_secondary_color"
+                    app:itemRightType="text"
+                    app:itemTitle="设备 ID" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/roomIdItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemRightText="—"
+                    app:itemRightTextColor="@color/text_secondary_color"
+                    app:itemRightType="text"
+                    app:itemTitle="房间号" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/brokerItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemRightText="—"
+                    app:itemRightTextColor="@color/text_secondary_color"
+                    app:itemRightType="text"
+                    app:itemTitle="Broker" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 发送策略 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_12"
+            android:layout_marginBottom="@dimen/margin_half"
+            android:text="发送策略"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
+            android:textColor="#ABABAB" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/white"
+            app:strokeColor="@color/border_color">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_line"
+                android:dividerPadding="@dimen/padding_2x"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/autoRetryItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="超时未收到回执时按策略重试"
+                    app:itemRightType="toggle"
+                    app:itemTitle="自动重发" />
+
+                <!-- 一次性指令：代码中固定 switchView.isChecked = false 且 isEnabled = false -->
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/clockInRetryItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="一次性指令，强制关闭，不可开启"
+                    app:itemDescColor="@color/failure_color"
+                    app:itemRightType="toggle"
+                    app:itemTitle="CLOCK_IN 自动重试" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/timeoutItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="超过该时间判定指令失败"
+                    app:itemRightText="180s"
+                    app:itemRightTextColor="@color/theme_color"
+                    app:itemRightType="text"
+                    app:itemTitle="终态超时" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- 关于 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_12"
+            android:layout_marginBottom="@dimen/margin_half"
+            android:text="关于"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
+            android:textColor="#ABABAB" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/white"
+            app:strokeColor="@color/border_color">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_line"
+                android:dividerPadding="@dimen/padding_2x"
+                android:orientation="vertical"
+                android:showDividers="middle">
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/versionItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemRightText="1.0.0.0"
+                    app:itemRightTextColor="@color/text_secondary_color"
+                    app:itemRightType="text"
+                    app:itemTitle="当前版本" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="MQTT 指令端（扫码方）"
+                    app:itemRightType="none"
+                    app:itemTitle="角色" />
+
+                <com.pengxh.controller.app.widgets.SettingItemView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:itemDesc="配对凭据与指令记录仅保存在本机"
+                    app:itemRightType="none"
+                    app:itemTitle="数据存储" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dp_12"
+            android:gravity="center"
+            android:text="本软件与 DailyTask 配套使用，仅供内部学习研究。"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="#ABABAB" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
