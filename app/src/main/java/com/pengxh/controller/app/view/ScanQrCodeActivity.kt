@@ -42,8 +42,8 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
             .build()
         BarcodeScanning.getClient(options)
     }
-    private var camera: Camera? = null
     private var hasShownResult = false
+    private var rawJson: String? = null
 
     override fun initViewBinding(): ActivityScanQrCodeBinding {
         return ActivityScanQrCodeBinding.inflate(layoutInflater)
@@ -82,7 +82,7 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
 
             try {
                 cameraProvider.unbindAll()
-                camera = cameraProvider.bindToLifecycle(
+                cameraProvider.bindToLifecycle(
                     this, cameraSelector, preview, imageAnalyzer
                 )
             } catch (exc: Exception) {
@@ -99,9 +99,8 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
             scanner.process(image).addOnSuccessListener { codes ->
                 if (isDestroyed) return@addOnSuccessListener
                 if (codes.isNotEmpty()) {
-                    // content: {"v":1,"roomId":"a04f4c63d264840acb8d35ac2087a1d2","psk":"76b267df1c5973e20b1c5c49b6cd2ed816e2cfdf8774fb7b15710b11733c0b38","execId":"e4a1ff87ab60f2727cab1dc6091ca198","role":"executor","broker":"ssl://ge1f81aa.ala.cn-hangzhou.emqxsl.cn:8883","username":"dt","password":"123456"}
                     val raw = codes.first().rawValue.toString()
-                    Log.d(kTag, "content: $raw")
+                    rawJson = raw
                     try {
                         renderResult(raw)
                         if (!hasShownResult) {
@@ -150,11 +149,41 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
 
             showCustomDialog(R.layout.dialog_bind_device, false) { view, dialog ->
                 view.findViewById<TextView>(R.id.messageView).text =
-                    "将绑定受控端 ${binding.resultDeviceIdView.text.takeLast(8)}，并替换当前连接。原有绑定凭据同时失效。"
+                    "将保存受控端 ${binding.resultDeviceIdView.text.takeLast(8)} 的配对凭证，并替换当前已存凭证。"
 
                 view.findViewById<MaterialButton>(R.id.confirmButton).setOnClickListener {
-                    dialog.dismiss()
-                    // TODO: 绑定设备逻辑
+                    val raw = rawJson
+                    if (raw.isNullOrBlank()) {
+                        dialog.dismiss()
+                        "二维码数据已失效，请重新扫描".show(this)
+                        return@setOnClickListener
+                    }
+                    try {
+                        val obj = JSONObject(raw)
+                        val version = obj.optInt("v", 0)
+                        val role = obj.optString("role", "")
+                        if (version != 1 || role != "executor") {
+                            dialog.dismiss()
+                            "不支持的二维码（v=$version, role=$role）".show(this)
+                            return@setOnClickListener
+                        }
+                        getSharedPreferences(PREF_NAME, MODE_PRIVATE).edit().apply {
+                            putString(KEY_ROOM_ID, obj.optString("roomId", ""))
+                            putString(KEY_PSK, obj.optString("psk", ""))
+                            putString(KEY_EXEC_ID, obj.optString("execId", ""))
+                            putString(KEY_BROKER, obj.optString("broker", ""))
+                            putString(KEY_USERNAME, obj.optString("username", ""))
+                            putString(KEY_PASSWORD, obj.optString("password", ""))
+                            commit()
+                        }
+                        dialog.dismiss()
+                        setResult(RESULT_OK)
+                        finish()
+                    } catch (e: JSONException) {
+                        Log.e(kTag, "invalid pairing json", e)
+                        dialog.dismiss()
+                        "二维码解析失败".show(this)
+                    }
                 }
 
                 view.findViewById<MaterialButton>(R.id.cancelButton).setOnClickListener {
@@ -168,5 +197,15 @@ class ScanQrCodeActivity : KotlinBaseActivity<ActivityScanQrCodeBinding>() {
         super.onDestroy()
         cameraExecutor.shutdown()
         scanner.close()
+    }
+
+    companion object {
+        private const val PREF_NAME = "task_controller"
+        private const val KEY_ROOM_ID = "roomId"
+        private const val KEY_PSK = "psk"
+        private const val KEY_EXEC_ID = "execId"
+        private const val KEY_BROKER = "broker"
+        private const val KEY_USERNAME = "username"
+        private const val KEY_PASSWORD = "password"
     }
 }
