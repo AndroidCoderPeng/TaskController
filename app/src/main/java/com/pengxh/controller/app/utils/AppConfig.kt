@@ -1,6 +1,7 @@
 package com.pengxh.controller.app.utils
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 
 /**
@@ -9,40 +10,39 @@ import androidx.core.content.edit
  */
 object AppConfig {
 
-    private const val PREF_NAME = "task_controller"
+    private lateinit var sp: SharedPreferences
 
-    private fun prefs(context: Context) =
-        context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    fun initialize(context: Context) {
+        sp = context.getSharedPreferences(
+            context.packageName.substringAfterLast('.'), Context.MODE_PRIVATE
+        )
+    }
 
-    fun contains(context: Context, key: String): Boolean = prefs(context).contains(key)
+    fun contains(key: String): Boolean = sp.contains(key)
 
-    fun loadString(context: Context, key: String, def: String = ""): String =
-        prefs(context).getString(key, def) ?: def
+    fun loadString(key: String, def: String = ""): String = sp.getString(key, def) ?: def
 
-    fun saveString(context: Context, key: String, value: String) =
-        prefs(context).edit { putString(key, value) }
+    fun saveString(key: String, value: String) = sp.edit { putString(key, value) }
 
-    fun loadInt(context: Context, key: String, def: Int = 0): Int =
-        prefs(context).getInt(key, def)
+    fun loadInt(key: String, def: Int = 0): Int = sp.getInt(key, def)
 
-    fun saveInt(context: Context, key: String, value: Int) =
-        prefs(context).edit { putInt(key, value) }
+    fun saveInt(key: String, value: Int) = sp.edit { putInt(key, value) }
 
-    fun loadBoolean(context: Context, key: String, def: Boolean = false): Boolean =
-        prefs(context).getBoolean(key, def)
+    fun loadBoolean(key: String, def: Boolean = false): Boolean = sp.getBoolean(key, def)
 
-    fun saveBoolean(context: Context, key: String, value: Boolean) =
-        prefs(context).edit { putBoolean(key, value) }
+    fun saveBoolean(key: String, value: Boolean) = sp.edit { putBoolean(key, value) }
 
-    fun loadLong(context: Context, key: String, def: Long = 0L): Long =
-        prefs(context).getLong(key, def)
+    fun loadLong(key: String, def: Long = 0L): Long = sp.getLong(key, def)
 
-    fun saveLong(context: Context, key: String, value: Long) =
-        prefs(context).edit { putLong(key, value) }
+    fun saveLong(key: String, value: Long) = sp.edit { putLong(key, value) }
 
-    fun loadFloat(context: Context, key: String, def: Float = 0f): Float =
-        prefs(context).getFloat(key, def)
+    /**
+     * 同步落盘写 Long。仅用于 nonce 计数器这类"丢失即安全事故"的值，
+     * 普通配置不要用它（commit 阻塞主线程）。
+     * */
+    fun saveLongSync(key: String, value: Long) = sp.edit(true) { putLong(key, value) }
 
-    fun saveFloat(context: Context, key: String, value: Float) =
-        prefs(context).edit { putFloat(key, value) }
+    fun loadFloat(key: String, def: Float = 0f): Float = sp.getFloat(key, def)
+
+    fun saveFloat(key: String, value: Float) = sp.edit { putFloat(key, value) }
 }
