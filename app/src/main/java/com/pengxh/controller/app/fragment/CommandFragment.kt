@@ -14,7 +14,6 @@ import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.Constant
-import com.pengxh.controller.app.utils.GridSpacingItemDecoration
 import com.pengxh.controller.app.view.MainActivity
 import com.pengxh.controller.app.view.ScanQrCodeActivity
 
@@ -69,12 +68,10 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
     override fun initOnCreate(savedInstanceState: Bundle?) {
         (requireActivity() as? MainActivity)?.attachMqttStateListener(this)
 
-        val offset = resources.getDimensionPixelOffset(R.dimen.margin)
         cmdAdapter = RemoteCmdAdapter(cmds) { item ->
             (requireActivity() as? MainActivity)?.sendCommand(item.cmd)
         }
         binding.recyclerView.adapter = cmdAdapter
-        binding.recyclerView.addItemDecoration(GridSpacingItemDecoration(2, offset, false))
         binding.taskCountView.text = cmds.size.toString()
         refreshDeviceCard()
     }

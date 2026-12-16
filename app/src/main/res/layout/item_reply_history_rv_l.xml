@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/dp_12"
+    android:layout_marginBottom="@dimen/margin"
     app:cardBackgroundColor="@color/white"
     app:strokeColor="@color/border_color">
 
@@ -25,14 +25,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
                 tools:text="STATUS" />
 
             <TextView
                 android:id="@+id/cmdStateView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
                 tools:text="SUCCESS" />
         </LinearLayout>
 
@@ -50,7 +50,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="@color/text_secondary_color"
             tools:text="电量 86% · 通知监听 正常" />
     </LinearLayout>

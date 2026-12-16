@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/margin"
     app:cardBackgroundColor="@color/white"
     app:strokeColor="@color/border_color">
 
@@ -23,7 +24,7 @@
                 android:id="@+id/cmdCodeView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium.Emphasized"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
                 tools:text="SCREENSHOT" />
 
             <TextView
@@ -31,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_half"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="@color/text_secondary_color"
                 tools:text="截取目标应用屏幕并回传" />
         </LinearLayout>
