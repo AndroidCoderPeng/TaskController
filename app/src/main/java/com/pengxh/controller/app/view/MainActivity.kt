@@ -2,9 +2,11 @@ package com.pengxh.controller.app.view
 
 import android.Manifest
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,7 +26,6 @@ import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.model.DeviceState
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
-import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.mqtt.protocol.EventFrame
 import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.CommandHistoryStore
@@ -97,6 +98,10 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             )
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
         binding.viewPager.adapter = TabPageViewAdapter(this)
         binding.viewPager.offscreenPageLimit = 2
 
@@ -119,6 +124,13 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         session = MqttSession(this)
         MqttTransport.start(this, this)
     }
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                "未授予通知权限，受控端通知将无法弹出".show(this)
+            }
+        }
 
     fun attachMqttStateListener(listener: MqttStateListener) {
         stateListener = listener
