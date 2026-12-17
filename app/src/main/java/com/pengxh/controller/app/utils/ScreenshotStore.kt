@@ -18,6 +18,9 @@ object ScreenshotStore {
         File(dir(context), "$msgId.webp").writeBytes(bytes)
     }
 
+    /**
+     * @param sampleSize 采样率，1表示原图，2表示缩小一半，4表示缩小四分之一
+     * */
     fun loadBitmap(context: Context, msgId: String, sampleSize: Int = 2): Bitmap? {
         if (msgId.isEmpty()) return null
         val file = File(dir(context), "$msgId.webp")

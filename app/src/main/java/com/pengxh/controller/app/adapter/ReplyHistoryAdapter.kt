@@ -15,13 +15,14 @@ import com.pengxh.controller.app.utils.ScreenshotStore
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class ReplyHistoryAdapter(
     private val onLongClick: (CommandRecord) -> Unit
 ) : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
 
     private val items = mutableListOf<CommandRecord>()
-    private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
+    private val timeFormatter = DateTimeFormatter.ofPattern("MM-dd E HH:mm:ss", Locale.CHINA)
 
     class VH(val binding: ItemReplyHistoryRvLBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -46,26 +47,21 @@ class ReplyHistoryAdapter(
 
         val screenshotView = holder.binding.screenshotView
         val msgId = item.imageMsgId.orEmpty()
-        val hasImage = msgId.isNotEmpty() && ScreenshotStore.loadBitmap(
-            holder.itemView.context,
-            msgId,
-            4
-        ) != null
+        val bitmap = ScreenshotStore.loadBitmap(holder.itemView.context, msgId, 4)
+        val hasImage = msgId.isNotEmpty() && bitmap != null
         screenshotView.visibility = if (hasImage) View.VISIBLE else View.GONE
         if (hasImage) {
-            ScreenshotStore.loadBitmap(holder.itemView.context, msgId, 4)?.let {
-                screenshotView.setImageBitmap(it)
-            }
+            screenshotView.setImageBitmap(bitmap)
             screenshotView.setOnClickListener {
-                val full = ScreenshotStore.loadBitmap(holder.itemView.context, msgId, 1)
-                    ?: return@setOnClickListener
+                val originImage = ScreenshotStore.loadBitmap(
+                    holder.itemView.context, msgId, 1
+                ) ?: return@setOnClickListener
                 val iv = ImageView(holder.itemView.context).apply {
                     adjustViewBounds = true
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageBitmap(full)
+                    setImageBitmap(originImage)
                 }
                 MaterialAlertDialogBuilder(holder.itemView.context)
-                    .setTitle(item.cmd)
                     .setView(iv)
                     .setPositiveButton("关闭", null)
                     .show()
