@@ -38,17 +38,6 @@
                 android:showDividers="middle">
 
                 <com.pengxh.controller.app.widgets.SettingItemView
-                    android:id="@+id/bindItem"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:itemDesc="重新扫码将替换当前受控端"
-                    app:itemIcon="@drawable/ic_main_scan"
-                    app:itemRightText="未绑定"
-                    app:itemRightTextColor="@color/theme_color"
-                    app:itemRightType="text"
-                    app:itemTitle="扫码绑定" />
-
-                <com.pengxh.controller.app.widgets.SettingItemView
                     android:id="@+id/deviceIdItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -108,16 +97,6 @@
                     app:itemDesc="超时未收到回执时按策略重试"
                     app:itemRightType="toggle"
                     app:itemTitle="自动重发" />
-
-                <!-- 一次性指令：代码中固定 switchView.isChecked = false 且 isEnabled = false -->
-                <com.pengxh.controller.app.widgets.SettingItemView
-                    android:id="@+id/clockInRetryItem"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:itemDesc="一次性指令，强制关闭，不可开启"
-                    app:itemDescColor="@color/failure_color"
-                    app:itemRightType="toggle"
-                    app:itemTitle="CLOCK_IN 自动重试" />
 
                 <com.pengxh.controller.app.widgets.SettingItemView
                     android:id="@+id/timeoutItem"

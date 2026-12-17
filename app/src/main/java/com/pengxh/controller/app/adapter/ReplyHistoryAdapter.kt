@@ -34,10 +34,12 @@ class ReplyHistoryAdapter(
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
+        val context = holder.itemView.context
         val item = items[position]
+
         holder.binding.cmdCodeView.text = item.cmd
         holder.binding.cmdStateView.text = item.state
-        holder.binding.cmdStateView.setTextColor(holder.itemView.context.stateColor(item.state))
+        holder.binding.cmdStateView.setTextColor(context.stateColor(item.state))
         holder.binding.cmdTimeView.text = Instant.ofEpochMilli(item.ts)
             .atZone(ZoneId.of(Constant.CHINA_ZONE_ID))
             .format(timeFormatter)
@@ -47,21 +49,20 @@ class ReplyHistoryAdapter(
 
         val screenshotView = holder.binding.screenshotView
         val msgId = item.imageMsgId.orEmpty()
-        val bitmap = ScreenshotStore.loadBitmap(holder.itemView.context, msgId, 4)
+        val bitmap = ScreenshotStore.loadBitmap(context, msgId, 4)
         val hasImage = msgId.isNotEmpty() && bitmap != null
         screenshotView.visibility = if (hasImage) View.VISIBLE else View.GONE
         if (hasImage) {
             screenshotView.setImageBitmap(bitmap)
             screenshotView.setOnClickListener {
-                val originImage = ScreenshotStore.loadBitmap(
-                    holder.itemView.context, msgId, 1
-                ) ?: return@setOnClickListener
-                val iv = ImageView(holder.itemView.context).apply {
+                val originImage =
+                    ScreenshotStore.loadBitmap(context, msgId, 1) ?: return@setOnClickListener
+                val iv = ImageView(context).apply {
                     adjustViewBounds = true
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     setImageBitmap(originImage)
                 }
-                MaterialAlertDialogBuilder(holder.itemView.context)
+                MaterialAlertDialogBuilder(context)
                     .setView(iv)
                     .setPositiveButton("关闭", null)
                     .show()
