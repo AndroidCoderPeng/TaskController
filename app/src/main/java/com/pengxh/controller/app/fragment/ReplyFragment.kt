@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pengxh.controller.app.adapter.ReplyHistoryAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentReplyBinding
@@ -32,10 +34,21 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
-        adapter = ReplyHistoryAdapter(onLongClick = { record ->
-            CommandHistoryStore.delete(record)
-            refreshData()
-        })
+        adapter = ReplyHistoryAdapter(
+            onImageClick = { bitmap ->
+                val iv = ImageView(requireContext()).apply {
+                    adjustViewBounds = true
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    setImageBitmap(bitmap)
+                }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setView(iv)
+                    .show()
+            },
+            onLongClick = { record ->
+                CommandHistoryStore.delete(record)
+                refreshData()
+            })
         binding.recyclerView.adapter = adapter
         refreshData()
     }

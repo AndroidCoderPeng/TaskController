@@ -1,12 +1,11 @@
 package com.pengxh.controller.app.adapter
 
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pengxh.controller.app.databinding.ItemReplyHistoryRvLBinding
 import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.CommandRecord
@@ -18,6 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ReplyHistoryAdapter(
+    private val onImageClick: (Bitmap) -> Unit,
     private val onLongClick: (CommandRecord) -> Unit
 ) : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
 
@@ -57,15 +57,7 @@ class ReplyHistoryAdapter(
             screenshotView.setOnClickListener {
                 val originImage =
                     ScreenshotStore.loadBitmap(context, msgId, 1) ?: return@setOnClickListener
-                val iv = ImageView(context).apply {
-                    adjustViewBounds = true
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageBitmap(originImage)
-                }
-                MaterialAlertDialogBuilder(context)
-                    .setView(iv)
-                    .setPositiveButton("关闭", null)
-                    .show()
+                onImageClick(originImage)
             }
         }
 
