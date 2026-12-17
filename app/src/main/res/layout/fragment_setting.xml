@@ -151,10 +151,11 @@
                     app:itemTitle="角色" />
 
                 <com.pengxh.controller.app.widgets.SettingItemView
+                    android:id="@+id/dataStorageItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:itemDesc="配对凭据与指令记录仅保存在本机"
-                    app:itemRightType="none"
+                    app:itemRightType="text"
                     app:itemTitle="数据存储" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

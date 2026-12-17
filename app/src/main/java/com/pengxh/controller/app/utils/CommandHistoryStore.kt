@@ -5,14 +5,17 @@ import com.google.gson.reflect.TypeToken
 import com.pengxh.controller.app.model.CommandRecord
 
 object CommandHistoryStore {
-    private const val MAX = 100
+    private const val MAX = 1000
     private val gson = Gson()
 
     fun load(): MutableList<CommandRecord> {
         val json = AppConfig.loadString(Constant.MQTT_HISTORY_KEY)
         if (json.isEmpty()) return mutableListOf()
         return runCatching {
-            gson.fromJson<MutableList<CommandRecord>>(json, object : TypeToken<MutableList<CommandRecord>>() {}.type)
+            gson.fromJson<MutableList<CommandRecord>>(
+                json,
+                object : TypeToken<MutableList<CommandRecord>>() {}.type
+            )
         }.getOrNull() ?: mutableListOf()
     }
 
@@ -49,5 +52,13 @@ object CommandHistoryStore {
 
     private fun save(list: List<CommandRecord>) {
         AppConfig.saveString(Constant.MQTT_HISTORY_KEY, gson.toJson(list))
+    }
+
+    /**
+     * 统计缓存文件大小，不是指缓存的条目数量
+     * */
+    fun cacheSize(): Int {
+        val json = AppConfig.loadString(Constant.MQTT_HISTORY_KEY)
+        return json.toByteArray().size
     }
 }

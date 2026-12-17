@@ -3,6 +3,7 @@ package com.pengxh.controller.app.fragment
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.google.android.material.button.MaterialButton
 import com.pengxh.controller.app.BuildConfig
 import com.pengxh.controller.app.R
 import com.pengxh.controller.app.base.KotlinBaseFragment
@@ -10,8 +11,11 @@ import com.pengxh.controller.app.databinding.FragmentSettingBinding
 import com.pengxh.controller.app.databinding.SheetSelectTimeoutBinding
 import com.pengxh.controller.app.extensions.show
 import com.pengxh.controller.app.extensions.showActionSheet
+import com.pengxh.controller.app.extensions.showCustomDialog
 import com.pengxh.controller.app.utils.AppConfig
+import com.pengxh.controller.app.utils.CommandHistoryStore
 import com.pengxh.controller.app.utils.Constant
+import com.pengxh.controller.app.utils.ScreenshotStore
 import com.pengxh.controller.app.widgets.SettingItemView
 
 class SettingFragment : KotlinBaseFragment<FragmentSettingBinding>() {
@@ -32,10 +36,17 @@ class SettingFragment : KotlinBaseFragment<FragmentSettingBinding>() {
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
-        binding.versionItem.rightText = BuildConfig.VERSION_NAME
-
         binding.autoRetryItem.switchView.isChecked =
             AppConfig.loadBoolean(Constant.AUTO_RETRY_ENABLED_KEY, true)
+
+        binding.versionItem.rightText = BuildConfig.VERSION_NAME
+        binding.dataStorageItem.rightText = CommandHistoryStore.cacheSize().let { size ->
+            when {
+                size < 1024 -> "$size B"
+                size < 1024 * 1024 -> "${size / 1024} KB"
+                else -> "${size / (1024 * 1024)} MB"
+            }
+        }
 
         refreshBindingInfo()
         refreshTimeout()
@@ -104,6 +115,25 @@ class SettingFragment : KotlinBaseFragment<FragmentSettingBinding>() {
 
         binding.timeoutItem.setOnClickListener {
             showTimeoutPicker()
+        }
+
+        binding.dataStorageItem.setOnClickListener {
+            confirmClear()
+        }
+    }
+
+    private fun confirmClear() {
+        requireActivity().showCustomDialog(R.layout.dialog_confirm_clear, false) { view, dialog ->
+            view.findViewById<MaterialButton>(R.id.cancelButton).setOnClickListener {
+                dialog.dismiss()
+            }
+            view.findViewById<MaterialButton>(R.id.confirmButton).setOnClickListener {
+                dialog.dismiss()
+                CommandHistoryStore.clear()
+                ScreenshotStore.clear(requireContext())
+                binding.dataStorageItem.rightText = "0 B"
+                "命令历史已清空".show(requireContext())
+            }
         }
     }
 }

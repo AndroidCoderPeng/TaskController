@@ -18,6 +18,10 @@ object ScreenshotStore {
         File(dir(context), "$msgId.webp").writeBytes(bytes)
     }
 
+    fun clear(context: Context) {
+        dir(context).listFiles()?.forEach { it.delete() }
+    }
+
     /**
      * @param sampleSize 采样率，1表示原图，2表示缩小一半，4表示缩小四分之一
      * */

@@ -86,20 +86,6 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
         }
     }
 
-    private fun confirmClear() {
-//        MaterialAlertDialogBuilder(this)
-//            .setTitle("清空历史")
-//            .setMessage("将清空本机保存的全部命令历史，此操作不可恢复。")
-//            .setNegativeButton("取消", null)
-//            .setPositiveButton("清空") { _, _ ->
-//                CommandHistoryStore.clear()
-//                adapter = CommandHistoryAdapter(CommandHistoryStore.load())
-//                binding.recyclerView.adapter = adapter
-//                refreshEmpty()
-//            }
-//            .show()
-    }
-
     override fun onResume() {
         super.onResume()
         if (::adapter.isInitialized) refreshData()
