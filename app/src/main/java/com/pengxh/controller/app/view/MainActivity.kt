@@ -3,7 +3,6 @@ package com.pengxh.controller.app.view
 import android.Manifest
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import androidx.core.view.ViewCompat
@@ -26,6 +25,7 @@ import com.pengxh.controller.app.mqtt.protocol.EventFrame
 import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.CommandHistoryStore
 import com.pengxh.controller.app.utils.Constant
+import com.pengxh.controller.app.utils.ScreenshotStore
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import pub.devrel.easypermissions.EasyPermissions
@@ -48,7 +48,6 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     private var mqttConnected = false
 
     private val pendingCmds = mutableMapOf<String, String>()
-    private val receivedImages = HashMap<String, ByteArray>()
 
     override fun initViewBinding(): ActivityMainBinding {
         return ActivityMainBinding.inflate(layoutInflater)
@@ -171,9 +170,8 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun onImage(msgId: String, bytes: ByteArray) {
-        receivedImages[msgId] = bytes
-        Log.d(kTag, "收到截图 msgId=$msgId，大小 ${bytes.size} 字节")
-        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return
+        ScreenshotStore.save(this, msgId, bytes)
+        Log.d(kTag, "截图已落盘 msgId=$msgId，大小 ${bytes.size} 字节")
     }
 
     override fun onConnectionLost() {
@@ -182,10 +180,11 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun onReceipt(cmdId: String, state: String, text: String, image: JsonObject?) {
+        val msgId = image?.get("msgId")?.takeIf { it.isJsonPrimitive }?.asString
+        if (!msgId.isNullOrEmpty()) CommandHistoryStore.updateImage(cmdId, msgId)
         CommandHistoryStore.update(cmdId, state, text)
         val cmd = pendingCmds.remove(cmdId) ?: return
         stateListener?.onCommandState(cmd, state)
-        val msgId = image?.get("msgId")?.takeIf { it.isJsonPrimitive }?.asString
         Log.d(kTag, "回执 $cmd -> $state: $text${if (msgId != null) " image=$msgId" else ""}")
     }
 

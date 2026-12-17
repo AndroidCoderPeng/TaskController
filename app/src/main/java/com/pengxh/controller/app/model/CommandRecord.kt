@@ -5,5 +5,6 @@ data class CommandRecord(
     val cmd: String,
     var state: String,
     var reply: String = "",
-    val ts: Long
+    val ts: Long,
+    var imageMsgId: String? = null
 )

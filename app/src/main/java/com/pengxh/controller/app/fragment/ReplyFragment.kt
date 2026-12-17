@@ -32,7 +32,10 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
     }
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
-        adapter = ReplyHistoryAdapter()
+        adapter = ReplyHistoryAdapter(onLongClick = { record ->
+            CommandHistoryStore.delete(record)
+            refreshData()
+        })
         binding.recyclerView.adapter = adapter
         refreshData()
     }
@@ -94,5 +97,10 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
 //                refreshEmpty()
 //            }
 //            .show()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::adapter.isInitialized) refreshData()
     }
 }

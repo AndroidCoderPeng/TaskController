@@ -22,11 +22,24 @@ object CommandHistoryStore {
         save(list.take(MAX))
     }
 
+    fun delete(record: CommandRecord) {
+        val list = load()
+        list.removeAll { it.cmdId == record.cmdId }
+        save(list)
+    }
+
     fun update(cmdId: String, state: String, reply: String) {
         val list = load()
         val record = list.firstOrNull { it.cmdId == cmdId } ?: return
         record.state = state
         record.reply = reply
+        save(list)
+    }
+
+    fun updateImage(cmdId: String, msgId: String) {
+        val list = load()
+        val record = list.firstOrNull { it.cmdId == cmdId } ?: return
+        record.imageMsgId = msgId
         save(list)
     }
 
