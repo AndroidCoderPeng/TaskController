@@ -35,6 +35,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/boundDeviceTextView"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="已绑定受控端"
@@ -45,16 +46,23 @@
                         android:id="@+id/deviceView"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/margin_half"
+                        android:layout_marginVertical="@dimen/margin_half"
                         android:hint="未绑定"
                         android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall.Emphasized"
                         android:textColor="@color/text_default_color" />
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/linearProgressIndicator"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:trackStopIndicatorSize="0dp" />
                 </LinearLayout>
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/stateCardView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/margin"
                     app:cardCornerRadius="@dimen/radius_3x"
                     app:strokeWidth="0dp">
 
@@ -86,14 +94,13 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/margin_half"
                     android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="连接状态"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="@color/text_secondary_color" />
 
                     <TextView
@@ -103,34 +110,32 @@
                         android:layout_marginStart="@dimen/margin_2x"
                         android:drawablePadding="@dimen/margin_half"
                         android:gravity="end|center_vertical"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         tools:text="MQTT 已连接" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/margin_half"
+                    android:layout_marginVertical="@dimen/margin_half"
                     android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Broker"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:text="任务状态"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="@color/text_secondary_color" />
 
                     <TextView
-                        android:id="@+id/brokerView"
+                        android:id="@+id/taskStateView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/margin_2x"
-                        android:ellipsize="end"
-                        android:gravity="end"
-                        android:maxLines="1"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                        android:textColor="@color/text_secondary_color"
-                        tools:text="ssl://broker.emqx.io:8883" />
+                        android:drawablePadding="@dimen/margin_half"
+                        android:gravity="end|center_vertical"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        tools:text="运行中" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -141,19 +146,43 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="本端 ID"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                        android:text="通知监听"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="@color/text_secondary_color" />
 
                     <TextView
-                        android:id="@+id/ctlIdView"
+                        android:id="@+id/noticeStateView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/margin_2x"
-                        android:gravity="end"
-                        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                        android:textColor="@color/text_secondary_color"
-                        tools:text="ctl-7b2e" />
+                        android:drawablePadding="@dimen/margin_half"
+                        android:gravity="end|center_vertical"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        tools:text="运行中" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_half"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="截屏服务"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="@color/text_secondary_color" />
+
+                    <TextView
+                        android:id="@+id/projectionStateView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/margin_2x"
+                        android:drawablePadding="@dimen/margin_half"
+                        android:gravity="end|center_vertical"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        tools:text="运行中" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

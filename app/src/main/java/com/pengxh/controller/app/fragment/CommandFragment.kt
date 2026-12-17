@@ -14,8 +14,6 @@ import com.pengxh.controller.app.extensions.bindStateDot
 import com.pengxh.controller.app.model.DeviceState
 import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
-import com.pengxh.controller.app.utils.AppConfig
-import com.pengxh.controller.app.utils.Constant
 import com.pengxh.controller.app.utils.GridSpacingItemDecoration
 import com.pengxh.controller.app.view.MainActivity
 import com.pengxh.controller.app.view.ScanQrCodeActivity
@@ -49,7 +47,6 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
 
     private val scanLauncher = registerForActivityResult(qrcodeContract) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            refreshDeviceCard()
             handshakePending = true
             (requireActivity() as? MainActivity)?.restartMqtt()
         }
@@ -82,7 +79,6 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
             addItemDecoration(GridSpacingItemDecoration(2, offset, false))
         }
         binding.taskCountView.text = cmds.size.toString()
-        refreshDeviceCard()
     }
 
     override fun initEvent() {
@@ -97,13 +93,6 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
         (requireActivity() as? MainActivity)?.detachMqttStateListener(this)
         binding.recyclerView.adapter = null
         super.onDestroyView()
-    }
-
-    private fun refreshDeviceCard() {
-        val ctlId = AppConfig.loadString(Constant.MQTT_CTL_ID_KEY)
-        val broker = AppConfig.loadString(Constant.MQTT_BROKER_KEY)
-        binding.ctlIdView.text = if (ctlId.isEmpty()) "" else "ctl-${ctlId.take(4)}"
-        binding.brokerView.text = broker
     }
 
     override fun onConnected() {
@@ -137,6 +126,30 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
     }
 
     override fun onDeviceState(snapshot: DeviceState) {
+        binding.boundDeviceTextView.text = "已绑定受控端(电量${snapshot.battery}%)"
         binding.deviceView.text = snapshot.model.ifEmpty { "未知型号" }
+        binding.linearProgressIndicator.progress = snapshot.battery
+
+        if (snapshot.taskRunning) {
+            binding.taskStateView.text = "运行中"
+            binding.taskStateView.bindStateDot("SUCCESS")
+        } else {
+            binding.taskStateView.text = "未运行"
+            binding.taskStateView.bindStateDot("FAILED")
+        }
+        if (snapshot.notifListener) {
+            binding.noticeStateView.text = "运行中"
+            binding.noticeStateView.bindStateDot("SUCCESS")
+        } else {
+            binding.noticeStateView.text = "未运行"
+            binding.noticeStateView.bindStateDot("FAILED")
+        }
+        if (snapshot.projection) {
+            binding.projectionStateView.text = "运行中"
+            binding.projectionStateView.bindStateDot("SUCCESS")
+        } else {
+            binding.projectionStateView.text = "未运行"
+            binding.projectionStateView.bindStateDot("FAILED")
+        }
     }
 }
