@@ -11,6 +11,7 @@ import com.pengxh.controller.app.adapter.RemoteCmdAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentCommandBinding
 import com.pengxh.controller.app.extensions.bindStateDot
+import com.pengxh.controller.app.model.DeviceState
 import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.utils.AppConfig
@@ -99,10 +100,8 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
     }
 
     private fun refreshDeviceCard() {
-        val execId = AppConfig.loadString(Constant.MQTT_EXEC_ID_KEY)
         val ctlId = AppConfig.loadString(Constant.MQTT_CTL_ID_KEY)
         val broker = AppConfig.loadString(Constant.MQTT_BROKER_KEY)
-        binding.deviceIdView.text = execId.take(8).ifEmpty { "未绑定设备" }
         binding.ctlIdView.text = if (ctlId.isEmpty()) "" else "ctl-${ctlId.take(4)}"
         binding.brokerView.text = broker
     }
@@ -129,7 +128,15 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
         binding.connectStateView.bindStateDot("FAILED")
     }
 
+    override fun onDeviceHello(model: String) {
+        binding.deviceView.text = model.ifEmpty { "未知型号" }
+    }
+
     override fun onCommandState(cmd: String, state: String) {
         cmdAdapter.updateState(cmd, state)
+    }
+
+    override fun onDeviceState(snapshot: DeviceState) {
+        binding.deviceView.text = snapshot.model.ifEmpty { "未知型号" }
     }
 }

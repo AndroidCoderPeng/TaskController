@@ -21,6 +21,7 @@ import com.pengxh.controller.app.databinding.ActivityMainBinding
 import com.pengxh.controller.app.extensions.show
 import com.pengxh.controller.app.extensions.showCustomDialog
 import com.pengxh.controller.app.model.CommandRecord
+import com.pengxh.controller.app.model.DeviceState
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
 import com.pengxh.controller.app.mqtt.protocol.EventFrame
@@ -39,7 +40,9 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     interface MqttStateListener {
         fun onConnected()
         fun onDisconnected()
+        fun onDeviceHello(model: String)
         fun onCommandState(cmd: String, state: String)
+        fun onDeviceState(snapshot: DeviceState)
     }
 
     private val kTag = "MainActivity"
@@ -204,10 +207,22 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     /**
+     * 第一次连接
+     * {
+     *   "cmd": "HELLO",
+     *   "args": {
+     *     "execId": "......",
+     *     "proto": 1,
+     *     "model": "PHP110"
+     *   }
+     * }
+     *
+     * 心跳
      * {
      *   "online": true,
      *   "execId": "......",
      *   "proto": 1,
+     *   "model": "PHP110",
      *   "taskRunning": false,
      *   "notifListener": true,
      *   "projection": false,
@@ -217,9 +232,34 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
      * }
      * */
     override fun onStateSnapshot(json: JsonObject) {
-        Log.d(kTag, "state 快照: $json")
         // 提取设备电量以及在线状态信息
-        //
+        val cmd = json.get("cmd")?.takeIf {
+            it.isJsonPrimitive
+        }?.asString?.takeIf { it.isNotEmpty() }
+        if (cmd.isNullOrEmpty()) {
+            stateListener?.onDeviceState(
+                DeviceState(
+                    online = json.get("online")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false,
+                    execId = json.get("execId")?.takeIf { it.isJsonPrimitive }?.asString ?: "",
+                    model = json.get("model")?.takeIf { it.isJsonPrimitive }?.asString ?: "",
+                    taskRunning = json.get("taskRunning")?.takeIf { it.isJsonPrimitive }?.asBoolean
+                        ?: false,
+                    notifListener = json.get("notifListener")
+                        ?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false,
+                    projection = json.get("projection")?.takeIf { it.isJsonPrimitive }?.asBoolean
+                        ?: false,
+                    battery = json.get("battery")?.takeIf { it.isJsonPrimitive }?.asInt ?: -1,
+                    endpoint = json.get("endpoint")?.takeIf { it.isJsonPrimitive }?.asString ?: "",
+                    ts = json.get("ts")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0L
+                )
+            )
+        } else {
+            val args = json.get("args")?.takeIf {
+                it.isJsonObject
+            }?.asJsonObject ?: JsonObject()
+            val model = args.get("model")?.takeIf { it.isJsonPrimitive }?.asString ?: "未知型号"
+            stateListener?.onDeviceHello(model)
+        }
     }
 
     override fun observeRequestState() {

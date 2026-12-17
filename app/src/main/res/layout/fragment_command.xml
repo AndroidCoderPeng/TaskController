@@ -42,7 +42,7 @@
                         android:textColor="@color/text_secondary_color" />
 
                     <TextView
-                        android:id="@+id/deviceIdView"
+                        android:id="@+id/deviceView"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/margin_half"
