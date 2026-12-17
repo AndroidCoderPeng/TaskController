@@ -64,6 +64,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="@dimen/margin_2x"
                         android:layout_marginVertical="@dimen/margin_half"
+                        android:drawablePadding="@dimen/margin_half"
+                        android:gravity="center_vertical"
                         android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
                         tools:text="在线" />
                 </com.google.android.material.card.MaterialCardView>
@@ -99,7 +101,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/margin_2x"
-                        android:gravity="end"
+                        android:drawablePadding="@dimen/margin_half"
+                        android:gravity="end|center_vertical"
                         android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                         tools:text="MQTT 已连接" />
                 </LinearLayout>

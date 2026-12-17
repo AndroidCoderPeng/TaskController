@@ -10,6 +10,7 @@ import com.pengxh.controller.app.R
 import com.pengxh.controller.app.adapter.RemoteCmdAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentCommandBinding
+import com.pengxh.controller.app.extensions.bindStateDot
 import com.pengxh.controller.app.model.RemoteCmd
 import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.utils.AppConfig
@@ -110,8 +111,9 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
         binding.stateCardView.setCardBackgroundColor(requireContext().getColor(R.color.success_soft_color))
         binding.stateTextView.text = "在线"
         binding.stateTextView.setTextColor(requireContext().getColor(R.color.success_color))
+        binding.stateTextView.bindStateDot("SUCCESS")
         binding.connectStateView.text = "MQTT 已连接"
-        binding.connectStateView.setTextColor(requireContext().getColor(R.color.success_color))
+        binding.connectStateView.bindStateDot("SUCCESS")
         if (handshakePending) {
             handshakePending = false
             (requireActivity() as? MainActivity)?.sendHandshake()
@@ -122,8 +124,9 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
         binding.stateCardView.setCardBackgroundColor(requireContext().getColor(R.color.failure_soft_color))
         binding.stateTextView.text = "离线"
         binding.stateTextView.setTextColor(requireContext().getColor(R.color.failure_color))
+        binding.stateTextView.bindStateDot("FAILED")
         binding.connectStateView.text = "连接已断开"
-        binding.connectStateView.setTextColor(requireContext().getColor(R.color.failure_color))
+        binding.connectStateView.bindStateDot("FAILED")
     }
 
     override fun onCommandState(cmd: String, state: String) {

@@ -42,6 +42,11 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="@dimen/margin"
+            android:background="@drawable/bg_state_pill"
+            android:drawablePadding="@dimen/margin_half"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="@dimen/padding"
+            android:paddingVertical="@dimen/margin_half"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
             tools:text="待发送" />
     </LinearLayout>

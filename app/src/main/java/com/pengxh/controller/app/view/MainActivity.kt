@@ -203,8 +203,23 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         Log.d(kTag, "事件 ${frame.event}: ${frame.title} - ${frame.text}")
     }
 
+    /**
+     * {
+     *   "online": true,
+     *   "execId": "......",
+     *   "proto": 1,
+     *   "taskRunning": false,
+     *   "notifListener": true,
+     *   "projection": false,
+     *   "battery": 68,
+     *   "endpoint": ".......",
+     *   "ts": 1797488232434
+     * }
+     * */
     override fun onStateSnapshot(json: JsonObject) {
         Log.d(kTag, "state 快照: $json")
+        // 提取设备电量以及在线状态信息
+        //
     }
 
     override fun observeRequestState() {

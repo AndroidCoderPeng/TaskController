@@ -7,8 +7,8 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.pengxh.controller.app.databinding.ItemReplyHistoryRvLBinding
+import com.pengxh.controller.app.extensions.bindStatePill
 import com.pengxh.controller.app.extensions.commandName
-import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.utils.Constant
 import com.pengxh.controller.app.utils.ScreenshotStore
@@ -40,7 +40,7 @@ class ReplyHistoryAdapter(
 
         holder.binding.cmdCodeView.text = item.cmd.commandName()
         holder.binding.cmdStateView.text = item.state
-        holder.binding.cmdStateView.setTextColor(context.stateColor(item.state))
+        holder.binding.cmdStateView.bindStatePill(item.state)
         holder.binding.cmdTimeView.text = Instant.ofEpochMilli(item.ts)
             .atZone(ZoneId.of(Constant.CHINA_ZONE_ID))
             .format(timeFormatter)

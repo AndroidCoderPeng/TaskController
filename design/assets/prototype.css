@@ -1073,6 +1073,32 @@ body.dark #themeBtn .ico-sun { display: none; }
 .link-status.is-offline { color: var(--text-3); }
 .link-status.is-offline .dot { background: var(--text-3); }
 
+/* ---- 状态快照卡（受控端上报的当前状态） ---- */
+.snapshot-card { padding: 18px; margin-bottom: 14px; }
+.snapshot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.snapshot-head-main { min-width: 0; }
+.snapshot-head .pill { flex: 0 0 auto; white-space: nowrap; }
+.snapshot-exec {
+  display: block; font-family: var(--font-num); font-size: 12px; font-weight: 600;
+  letter-spacing: .1px; color: var(--text-2); word-break: break-all; line-height: 1.45;
+}
+.snapshot-grid { margin-top: 13px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.snapshot-cell {
+  display: grid; gap: 4px; min-width: 0; padding: 10px 12px;
+  border-radius: var(--r-sm); background: var(--bg);
+}
+.snapshot-k { font-size: 11px; color: var(--text-3); }
+.snapshot-v {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.snapshot-v.is-on { color: var(--success-ink); }
+.snapshot-v.is-off { color: var(--text-3); }
+.snapshot-v.is-low { color: var(--danger); }
+.snapshot-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.snapshot-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--success); }
+.snapshot-bar.is-low > i { background: var(--danger); }
+
 /* ---- 指令网格 ---- */
 .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cmd-tile {

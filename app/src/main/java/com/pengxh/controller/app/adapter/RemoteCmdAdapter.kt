@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.pengxh.controller.app.databinding.ItemRemoteCmdRvLBinding
 import com.pengxh.controller.app.extensions.commandName
-import com.pengxh.controller.app.extensions.stateColor
+import com.pengxh.controller.app.extensions.bindStatePill
 import com.pengxh.controller.app.model.RemoteCmd
 
 class RemoteCmdAdapter(
@@ -27,7 +27,7 @@ class RemoteCmdAdapter(
         holder.binding.cmdCodeView.text = item.cmd.commandName()
         holder.binding.cmdDescView.text = item.desc
         holder.binding.cmdStateView.text = item.state
-        holder.binding.cmdStateView.setTextColor(holder.itemView.context.stateColor(item.state))
+        holder.binding.cmdStateView.bindStatePill(item.state)
         holder.itemView.setOnClickListener { onClick(item) }
     }
 

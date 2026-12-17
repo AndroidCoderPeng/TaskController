@@ -47,7 +47,12 @@
                     android:id="@+id/cmdStateView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
+                    android:background="@drawable/bg_state_pill"
+                    android:drawablePadding="@dimen/margin_half"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/padding"
+                    android:paddingVertical="@dimen/margin_half"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
                     tools:text="SUCCESS" />
             </LinearLayout>
 

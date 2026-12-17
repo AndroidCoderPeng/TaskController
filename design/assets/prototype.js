@@ -19,7 +19,18 @@
     broker: 'ssl://broker.emqx.io:8883',
     roomId: '9c21ab04e5d3',
     timeout: '180s',
-    pending: {}       // cmdId -> 是否仍在流转，防止重复点击
+    pending: {},      // cmdId -> 是否仍在流转，防止重复点击
+    snapshot: {       // 受控端上报的状态快照（上线 / 每 5 分钟）
+      online: true,
+      execId: '5931ba21161efcf1060b2713df2a83db',
+      proto: 1,
+      taskRunning: false,
+      notifListener: true,
+      projection: false,
+      battery: 68,
+      endpoint: 'ssl://ge1f81aa.ala.cn-hangzhou.emqxsl.cn:8883',
+      ts: 1797488232434
+    }
   };
 
   /* 指令白名单：与 CommandPolicy.kt 一一对应
@@ -152,6 +163,47 @@
     $('#connPillText').textContent = state.bound ? '在线' : '未绑定';
     link.className = 'link-status ' + (state.bound ? 'is-online' : 'is-offline');
     $('#linkStatusText').textContent = state.bound ? 'MQTT 已连接' : '等待扫码绑定';
+  }
+
+  /* ---------------------------------------------------------
+     状态快照卡（受控端上报：online / taskRunning / battery / ts ...）
+  --------------------------------------------------------- */
+  function formatStamp(ts) {
+    const d = new Date(ts);
+    const p = n => String(n).padStart(2, '0');
+    const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' 周' + week + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function setSnapshotState(el, on, onText, offText) {
+    el.textContent = on ? onText : offText;
+    el.className = 'snapshot-v ' + (on ? 'is-on' : 'is-off');
+  }
+
+  function renderSnapshot() {
+    const s = state.snapshot;
+    $('#snapshotExecId').textContent = s.execId;
+    const online = $('#snapshotOnline');
+    online.className = 'pill ' + (s.online ? 'pill-online' : 'pill-offline');
+    $('#snapshotOnlineText').textContent = s.online ? '在线' : '离线';
+
+    const battery = Math.max(0, Math.min(100, s.battery));
+    const low = battery <= 20;
+    const batteryEl = $('#snapshotBattery');
+    batteryEl.textContent = battery + '%';
+    batteryEl.className = 'snapshot-v' + (low ? ' is-low' : '');
+    const bar = $('#snapshotBatteryBar');
+    bar.classList.toggle('is-low', low);
+    bar.firstElementChild.style.width = battery + '%';
+
+    setSnapshotState($('#snapshotTask'), s.taskRunning, '运行中', '未运行');
+    setSnapshotState($('#snapshotNotif'), s.notifListener, '正常', '未开启');
+    setSnapshotState($('#snapshotProjection'), s.projection, '已开启', '未开启');
+
+    $('#snapshotProto').textContent = 'v' + s.proto;
+    $('#snapshotEndpoint').textContent = s.endpoint;
+    $('#snapshotTime').textContent = formatStamp(s.ts);
   }
 
   /* ---------------------------------------------------------
@@ -412,6 +464,7 @@
     try { dark = localStorage.getItem('tc-theme') === 'dark'; } catch (e) { /* file:// 下忽略 */ }
     applyTheme(dark);
     renderDevice();
+    renderSnapshot();
     $('#cmdCount').textContent = String(Object.keys(COMMANDS).length);
     tickClock();
     setInterval(tickClock, 1000);

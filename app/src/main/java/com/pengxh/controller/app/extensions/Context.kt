@@ -13,3 +13,16 @@ fun Context.stateColor(state: String): Int {
     }
     return getColor(colorRes)
 }
+
+/**
+ * 状态胶囊底色（浅色），与 [stateColor] 配套。
+ */
+fun Context.statePillBackground(state: String): Int {
+    val colorRes = when (state) {
+        "SUCCESS" -> R.color.success_soft_color
+        "FAILED", "DENIED" -> R.color.failure_soft_color
+        "ACKED", "RUNNING", "发送中" -> R.color.theme_soft_color
+        else -> R.color.back_ground_color
+    }
+    return getColor(colorRes)
+}

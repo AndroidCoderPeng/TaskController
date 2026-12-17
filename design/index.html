@@ -127,6 +127,52 @@
               </div>
             </section>
 
+            <!-- 状态快照卡：受控端上报（上线 / 每 5 分钟） -->
+            <section class="card snapshot-card" id="snapshotCard">
+              <div class="snapshot-head">
+                <div class="snapshot-head-main">
+                  <span class="device-id-label">状态快照</span>
+                  <span class="snapshot-exec" id="snapshotExecId">5931ba21161efcf1060b2713df2a83db</span>
+                </div>
+                <span class="pill pill-online" id="snapshotOnline"><i class="dot"></i><span id="snapshotOnlineText">在线</span></span>
+              </div>
+
+              <div class="snapshot-grid">
+                <div class="snapshot-cell">
+                  <span class="snapshot-k">电量</span>
+                  <span class="snapshot-v" id="snapshotBattery">68%</span>
+                  <div class="snapshot-bar" id="snapshotBatteryBar"><i style="width:68%"></i></div>
+                </div>
+                <div class="snapshot-cell">
+                  <span class="snapshot-k">循环任务</span>
+                  <span class="snapshot-v" id="snapshotTask">未运行</span>
+                </div>
+                <div class="snapshot-cell">
+                  <span class="snapshot-k">通知监听</span>
+                  <span class="snapshot-v" id="snapshotNotif">正常</span>
+                </div>
+                <div class="snapshot-cell">
+                  <span class="snapshot-k">截屏服务</span>
+                  <span class="snapshot-v" id="snapshotProjection">未开启</span>
+                </div>
+              </div>
+
+              <div class="device-meta">
+                <div class="device-meta-row">
+                  <span class="device-meta-k">协议版本</span>
+                  <span class="device-meta-v" id="snapshotProto">v1</span>
+                </div>
+                <div class="device-meta-row">
+                  <span class="device-meta-k">上报端点</span>
+                  <span class="device-meta-v is-mono" id="snapshotEndpoint">ssl://ge1f81aa.ala.cn-hangzhou.emqxsl.cn:8883</span>
+                </div>
+                <div class="device-meta-row">
+                  <span class="device-meta-k">上报时间</span>
+                  <span class="device-meta-v" id="snapshotTime">12-17 周四 14:17:12</span>
+                </div>
+              </div>
+            </section>
+
             <!-- 四态流转追踪卡（点击指令后显示） -->
             <section class="card trace-card" id="traceCard" hidden>
               <div class="trace-head">
