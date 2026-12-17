@@ -24,10 +24,12 @@ import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.model.DeviceState
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
+import com.pengxh.controller.app.mqtt.protocol.CommandPolicy
 import com.pengxh.controller.app.mqtt.protocol.EventFrame
 import com.pengxh.controller.app.utils.AppConfig
 import com.pengxh.controller.app.utils.CommandHistoryStore
 import com.pengxh.controller.app.utils.Constant
+import com.pengxh.controller.app.utils.Notifier
 import com.pengxh.controller.app.utils.ScreenshotStore
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -202,8 +204,28 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         Log.d(kTag, "回执 $cmd -> $state: $text${if (msgId != null) " image=$msgId" else ""}")
     }
 
+    /**
+     * 事件 NOTIFY: 任务执行通知 - 准备执行第 1 个任务
+     * 计划时间：18:00:00
+     * 实际时间：18:03:21
+     * */
     override fun onEvent(frame: EventFrame) {
         Log.d(kTag, "事件 ${frame.event}: ${frame.title} - ${frame.text}")
+        if (frame.event == EventFrame.EVENT_NOTIFY) {
+            // POST 系统通知栏
+            Notifier.post(this, frame.title, frame.text)
+
+            // 记录到指令历史
+//            CommandHistoryStore.add(
+//                CommandRecord(
+//                    cmdId = "",
+//                    cmd = "NOTIFY",
+//                    state = "通知",
+//                    text = frame.text,
+//                    ts = frame.ts
+//                )
+//            )
+        }
     }
 
     /**

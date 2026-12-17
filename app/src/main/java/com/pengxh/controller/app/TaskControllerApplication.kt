@@ -2,6 +2,7 @@ package com.pengxh.controller.app
 
 import android.app.Application
 import com.pengxh.controller.app.utils.AppConfig
+import com.pengxh.controller.app.utils.Notifier
 
 class TaskControllerApplication : Application() {
 
@@ -19,5 +20,6 @@ class TaskControllerApplication : Application() {
         super.onCreate()
         initApplication(this)
         AppConfig.initialize(this)
+        Notifier.ensureChannel(this)
     }
 }
