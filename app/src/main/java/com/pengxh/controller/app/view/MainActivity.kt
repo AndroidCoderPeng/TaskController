@@ -92,6 +92,9 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             )
         }
 
+        binding.viewPager.adapter = TabPageViewAdapter(this)
+        binding.viewPager.offscreenPageLimit = 2
+
         val iconColorStateList = ColorStateList(
             arrayOf(
                 intArrayOf(android.R.attr.state_checked),
@@ -108,7 +111,6 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         )
         binding.bottomNavigation.itemIconTintList = iconColorStateList
 
-        binding.viewPager.adapter = TabPageViewAdapter(this)
         session = MqttSession(this)
         MqttTransport.start(this, this)
     }
@@ -211,12 +213,13 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
 
     override fun initEvent() {
         binding.bottomNavigation.setOnItemSelectedListener { item ->
-            binding.viewPager.currentItem = when (item.itemId) {
+            val index = when (item.itemId) {
                 R.id.nav_command -> 0
                 R.id.nav_reply -> 1
                 R.id.nav_setting -> 2
                 else -> return@setOnItemSelectedListener false
             }
+            binding.viewPager.currentItem = index
             true
         }
 
