@@ -1,13 +1,13 @@
 package com.pengxh.controller.app.adapter
 
 import android.annotation.SuppressLint
-import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.pengxh.controller.app.databinding.ItemReplyHistoryRvLBinding
+import com.pengxh.controller.app.extensions.commandName
 import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.utils.Constant
@@ -38,7 +38,7 @@ class ReplyHistoryAdapter(
         val context = holder.itemView.context
         val item = items[position]
 
-        holder.binding.cmdCodeView.text = item.cmd
+        holder.binding.cmdCodeView.text = item.cmd.commandName()
         holder.binding.cmdStateView.text = item.state
         holder.binding.cmdStateView.setTextColor(context.stateColor(item.state))
         holder.binding.cmdTimeView.text = Instant.ofEpochMilli(item.ts)

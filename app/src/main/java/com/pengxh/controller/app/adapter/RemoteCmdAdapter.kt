@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.pengxh.controller.app.databinding.ItemRemoteCmdRvLBinding
+import com.pengxh.controller.app.extensions.commandName
 import com.pengxh.controller.app.extensions.stateColor
 import com.pengxh.controller.app.model.RemoteCmd
 
@@ -23,7 +24,7 @@ class RemoteCmdAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
-        holder.binding.cmdCodeView.text = item.cmd
+        holder.binding.cmdCodeView.text = item.cmd.commandName()
         holder.binding.cmdDescView.text = item.desc
         holder.binding.cmdStateView.text = item.state
         holder.binding.cmdStateView.setTextColor(holder.itemView.context.stateColor(item.state))

@@ -5,11 +5,12 @@ package com.pengxh.controller.app.mqtt.protocol
  */
 enum class CommandPolicy(
     val cmd: String,
-    val idempotent: Boolean,     // 否 → 业务层不得自动重发（CLOCK_IN）
+    val idempotent: Boolean,     // 否 → 业务层不自动重发（CLOCK_IN）
     val autoRetryMax: Int,       // 业务层自动重试上限
     val timeoutSeconds: Long     // 控制端终态超时
 ) {
     CLOCK_IN("CLOCK_IN", false, 0, 180),
+    STATUS("STATUS", true, 3, 60),
     START_TASK("START_TASK", true, 2, 60),
     STOP_TASK("STOP_TASK", true, 2, 60),
     RECYCLE_ON("RECYCLE_ON", true, 2, 60),
@@ -17,7 +18,6 @@ enum class CommandPolicy(
     SCREEN_OFF("SCREEN_OFF", true, 2, 60),
     SCREEN_ON("SCREEN_ON", true, 2, 60),
     ATTENDANCE_LOG("ATTENDANCE_LOG", true, 3, 60),
-    STATUS("STATUS", true, 3, 60),
     SCREENSHOT("SCREENSHOT", true, 2, 120);
 
     companion object {

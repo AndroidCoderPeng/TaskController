@@ -205,7 +205,7 @@
         android:layout_height="match_parent"
         android:layout_margin="@dimen/margin_2x"
         android:clipToPadding="false"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         app:spanCount="2"
         tools:listitem="@layout/item_remote_cmd_rv_l" />
 </LinearLayout>

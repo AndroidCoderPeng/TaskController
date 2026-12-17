@@ -13,7 +13,3 @@ fun Context.stateColor(state: String): Int {
     }
     return getColor(colorRes)
 }
-
-inline fun <reified T> Context.navigatePageTo() {
-    startActivity(Intent(this, T::class.java))
-}
