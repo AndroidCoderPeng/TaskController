@@ -40,12 +40,14 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
     }
 
     private val cmds by lazy { buildCmdList() }
+    private var handshakePending = false
     private val qrcodeContract by lazy { ActivityResultContracts.StartActivityForResult() }
     private lateinit var cmdAdapter: RemoteCmdAdapter
 
     private val scanLauncher = registerForActivityResult(qrcodeContract) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             refreshDeviceCard()
+            handshakePending = true
             (requireActivity() as? MainActivity)?.restartMqtt()
         }
     }
@@ -105,6 +107,10 @@ class CommandFragment : KotlinBaseFragment<FragmentCommandBinding>(),
         binding.stateTextView.setTextColor(requireContext().getColor(R.color.success_color))
         binding.connectStateView.text = "MQTT 已连接"
         binding.connectStateView.setTextColor(requireContext().getColor(R.color.success_color))
+        if (handshakePending) {
+            handshakePending = false
+            (requireActivity() as? MainActivity)?.sendHandshake()
+        }
     }
 
     override fun onDisconnected() {

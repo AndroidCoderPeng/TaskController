@@ -132,6 +132,13 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
         MqttTransport.start(this, this)
     }
 
+    fun sendHandshake() {
+        val json = session.buildCommand("STATUS")
+        lifecycleScope.launch {
+            MqttTransport.publish(json)
+        }
+    }
+
     fun sendCommand(cmd: String) {
         if (AppConfig.loadString(Constant.MQTT_ROOM_ID_KEY).isEmpty()) {
             "请先扫码绑定设备".show(this)
