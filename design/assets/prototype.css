@@ -292,7 +292,6 @@ body.dark #themeBtn .ico-sun { display: none; }
 .appbar-nav { padding-top: 8px; }
 .appbar-text { flex: 1 1 auto; min-width: 0; }
 .appbar-sub { font-size: 12px; color: var(--text-2); letter-spacing: .2px; }
-.appbar-title { font-size: 22px; font-weight: 700; letter-spacing: -.2px; margin-top: 2px; }
 .appbar-actions { display: flex; gap: 8px; }
 
 .icon-btn {
@@ -1052,11 +1051,22 @@ body.dark #themeBtn .ico-sun { display: none; }
 /* ---- 已绑设备卡 ---- */
 .device-card { padding: 18px; margin-bottom: 14px; }
 .device-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.device-card-main { flex: 1 1 auto; min-width: 0; }
 .device-id-label { display: block; font-size: 11px; color: var(--text-3); letter-spacing: .5px; margin-bottom: 3px; }
 .device-id {
-  font-family: var(--font-num); font-size: 21px; font-weight: 700; letter-spacing: .5px;
+  display: block; font-family: var(--font-num); font-size: 21px; font-weight: 700; letter-spacing: .5px;
   font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.device-battery-bar {
+  height: 4px; margin-top: 6px; border-radius: 999px;
+  background: var(--line); overflow: hidden;
+}
+.device-battery-bar > i {
+  display: block; height: 100%; border-radius: inherit; background: var(--primary);
+  transition: width .2s var(--ease);
+}
+.device-battery-bar.is-low > i { background: var(--danger); }
 .device-meta { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--hairline); display: grid; gap: 7px; }
 .device-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
 .device-meta-k { color: var(--text-3); flex: 0 0 auto; }
@@ -1073,32 +1083,6 @@ body.dark #themeBtn .ico-sun { display: none; }
 .link-status.is-offline { color: var(--text-3); }
 .link-status.is-offline .dot { background: var(--text-3); }
 
-/* ---- 状态快照卡（受控端上报的当前状态） ---- */
-.snapshot-card { padding: 18px; margin-bottom: 14px; }
-.snapshot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.snapshot-head-main { min-width: 0; }
-.snapshot-head .pill { flex: 0 0 auto; white-space: nowrap; }
-.snapshot-exec {
-  display: block; font-family: var(--font-num); font-size: 12px; font-weight: 600;
-  letter-spacing: .1px; color: var(--text-2); word-break: break-all; line-height: 1.45;
-}
-.snapshot-grid { margin-top: 13px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.snapshot-cell {
-  display: grid; gap: 4px; min-width: 0; padding: 10px 12px;
-  border-radius: var(--r-sm); background: var(--bg);
-}
-.snapshot-k { font-size: 11px; color: var(--text-3); }
-.snapshot-v {
-  font-size: 14px; font-weight: 700; color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.snapshot-v.is-on { color: var(--success-ink); }
-.snapshot-v.is-off { color: var(--text-3); }
-.snapshot-v.is-low { color: var(--danger); }
-.snapshot-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.snapshot-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--success); }
-.snapshot-bar.is-low > i { background: var(--danger); }
-
 /* ---- 指令网格 ---- */
 .cmd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cmd-tile {
@@ -1113,38 +1097,18 @@ body.dark #themeBtn .ico-sun { display: none; }
 .cmd-tile:active { transform: scale(.97); }
 .cmd-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .cmd-tile-name {
-  font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 12.5px; font-weight: 700; letter-spacing: .2px;
+  font-size: 14.5px; font-weight: 700; letter-spacing: .1px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.cmd-tile-desc { font-size: 11px; color: var(--text-2); line-height: 1.45; min-height: 2.9em; }
-.cmd-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
-.cmd-state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; }
-.cmd-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
-.cmd-tag-plain { background: var(--bg); color: var(--text-3); }
-.cmd-tag-retry { background: var(--warn-soft); color: var(--warn-ink); }
-.cmd-tag-image { background: var(--primary-soft); color: var(--primary-press); }
+.cmd-tile-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.45; min-height: 2.9em; }
 
-/* 四态：sending → acked → running → 终态(success / failed) */
-.cmd-tile[data-state="sending"] { border-color: var(--primary); background: var(--primary-soft); }
-.cmd-tile[data-state="acked"]   { border-color: var(--primary); }
-.cmd-tile[data-state="running"] { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); }
-.cmd-tile[data-state="success"] { border-color: var(--success); background: var(--success-soft); }
-.cmd-tile[data-state="failed"]  { border-color: var(--danger); background: var(--danger-soft); }
-.cmd-tile[data-state="sending"] .cmd-state-dot,
-.cmd-tile[data-state="running"] .cmd-state-dot { background: var(--primary); animation: nodePulse 1.2s ease-out infinite; }
-.cmd-tile[data-state="acked"] .cmd-state-dot   { background: var(--primary); }
-.cmd-tile[data-state="success"] .cmd-state-dot { background: var(--success); }
-.cmd-tile[data-state="failed"] .cmd-state-dot  { background: var(--danger); }
-.cmd-tile[data-state="running"] .cmd-tile-name { color: var(--primary-press); }
-.cmd-tile[data-state="success"] .cmd-tile-name { color: var(--success-ink); }
-.cmd-tile[data-state="failed"] .cmd-tile-name  { color: var(--danger); }
-.cmd-state-text { font-size: 10.5px; color: var(--text-3); white-space: nowrap; }
-.cmd-tile[data-state="sending"] .cmd-state-text,
-.cmd-tile[data-state="running"] .cmd-state-text { color: var(--primary-press); }
-.cmd-tile[data-state="acked"] .cmd-state-text   { color: var(--primary-press); }
-.cmd-tile[data-state="success"] .cmd-state-text { color: var(--success-ink); font-weight: 600; }
-.cmd-tile[data-state="failed"] .cmd-state-text  { color: var(--danger); font-weight: 600; }
+/* 指令状态胶囊：浅底 + 同色圆点 + 同色文字（对应 bindStatePill） */
+.cmd-state-pill {
+  height: 22px; padding: 0 8px; flex: 0 0 auto;
+  font-size: 10.5px; white-space: nowrap;
+}
+.cmd-state-pill .dot { width: 6px; height: 6px; }
+.pill-default { background: var(--bg); color: var(--text-2); }
 
 /* ---- 四态流转追踪卡 ---- */
 .trace-card { padding: 16px; margin-bottom: 14px; }

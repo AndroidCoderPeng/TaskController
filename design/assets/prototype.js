@@ -20,16 +20,12 @@
     roomId: '9c21ab04e5d3',
     timeout: '180s',
     pending: {},      // cmdId -> 是否仍在流转，防止重复点击
-    snapshot: {       // 受控端上报的状态快照（上线 / 每 5 分钟）
-      online: true,
-      execId: '5931ba21161efcf1060b2713df2a83db',
-      proto: 1,
+    snapshot: {       // 受控端状态（HELLO / 状态快照上报）
+      model: 'PHP110',
+      battery: 68,
       taskRunning: false,
       notifListener: true,
-      projection: false,
-      battery: 68,
-      endpoint: 'ssl://ge1f81aa.ala.cn-hangzhou.emqxsl.cn:8883',
-      ts: 1797488232434
+      projection: false
     }
   };
 
@@ -147,63 +143,35 @@
     const d = new Date();
     const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
     $('#panelDate').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 星期' + week;
-    $('#lastBeat').textContent = '刚刚';
   }
 
   /* ---------------------------------------------------------
-     已绑设备卡
+     已绑设备卡：型号 / 电量 / 连接与受控端状态
+     （对应 fragment_command.xml + CommandFragment.onDeviceState）
   --------------------------------------------------------- */
+  function setLinkState(el, on, onText, offText) {
+    el.className = 'link-status ' + (on ? 'is-online' : 'is-offline');
+    $('span', el).textContent = on ? onText : offText;
+  }
+
   function renderDevice() {
-    $('#deviceId').textContent = shortId(state.deviceId);
-    $('#ctlIdValue').textContent = state.ctlId;
-    $('#brokerValue').textContent = state.broker;
-    const pill = $('#connPill');
-    const link = $('#linkStatus');
-    pill.className = 'pill ' + (state.bound ? 'pill-online' : 'pill-offline');
-    $('#connPillText').textContent = state.bound ? '在线' : '未绑定';
-    link.className = 'link-status ' + (state.bound ? 'is-online' : 'is-offline');
-    $('#linkStatusText').textContent = state.bound ? 'MQTT 已连接' : '等待扫码绑定';
-  }
-
-  /* ---------------------------------------------------------
-     状态快照卡（受控端上报：online / taskRunning / battery / ts ...）
-  --------------------------------------------------------- */
-  function formatStamp(ts) {
-    const d = new Date(ts);
-    const p = n => String(n).padStart(2, '0');
-    const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
-    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' 周' + week + ' ' +
-      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
-  }
-
-  function setSnapshotState(el, on, onText, offText) {
-    el.textContent = on ? onText : offText;
-    el.className = 'snapshot-v ' + (on ? 'is-on' : 'is-off');
-  }
-
-  function renderSnapshot() {
     const s = state.snapshot;
-    $('#snapshotExecId').textContent = s.execId;
-    const online = $('#snapshotOnline');
-    online.className = 'pill ' + (s.online ? 'pill-online' : 'pill-offline');
-    $('#snapshotOnlineText').textContent = s.online ? '在线' : '离线';
-
     const battery = Math.max(0, Math.min(100, s.battery));
-    const low = battery <= 20;
-    const batteryEl = $('#snapshotBattery');
-    batteryEl.textContent = battery + '%';
-    batteryEl.className = 'snapshot-v' + (low ? ' is-low' : '');
-    const bar = $('#snapshotBatteryBar');
-    bar.classList.toggle('is-low', low);
+    $('#boundDeviceLabel').textContent = state.bound
+      ? '已绑定受控端(电量' + battery + '%)'
+      : '未绑定受控端';
+    $('#deviceView').textContent = s.model || '未知型号';
+    const bar = $('#deviceBatteryBar');
+    bar.classList.toggle('is-low', battery <= 20);
     bar.firstElementChild.style.width = battery + '%';
 
-    setSnapshotState($('#snapshotTask'), s.taskRunning, '运行中', '未运行');
-    setSnapshotState($('#snapshotNotif'), s.notifListener, '正常', '未开启');
-    setSnapshotState($('#snapshotProjection'), s.projection, '已开启', '未开启');
-
-    $('#snapshotProto').textContent = 'v' + s.proto;
-    $('#snapshotEndpoint').textContent = s.endpoint;
-    $('#snapshotTime').textContent = formatStamp(s.ts);
+    const pill = $('#connPill');
+    pill.className = 'pill ' + (state.bound ? 'pill-online' : 'pill-offline');
+    $('#connPillText').textContent = state.bound ? '在线' : '未绑定';
+    setLinkState($('#linkStatus'), state.bound, 'MQTT 已连接', '等待扫码绑定');
+    setLinkState($('#taskStatus'), s.taskRunning, '运行中', '未运行');
+    setLinkState($('#notifStatus'), s.notifListener, '运行中', '未运行');
+    setLinkState($('#projectionStatus'), s.projection, '运行中', '未运行');
   }
 
   /* ---------------------------------------------------------
@@ -216,6 +184,16 @@
     acked:   ['pill-acked', '已确认'],
     running: ['pill-running', '执行中'],
     done:    ['pill-success', '成功']
+  };
+
+  /* 指令卡状态胶囊：文字与配色对齐 Context.stateColor / statePillBackground */
+  const CMD_STATE = {
+    idle:    ['待发送', 'pill-default'],
+    sending: ['发送中', 'pill-acked'],
+    acked:   ['ACKED', 'pill-acked'],
+    running: ['RUNNING', 'pill-acked'],
+    success: ['SUCCESS', 'pill-success'],
+    failed:  ['FAILED', 'pill-failed']
   };
 
   function renderTrace(cmd, step, terminalState) {
@@ -253,9 +231,12 @@
   }
 
   function setTileState(tile, step, terminalState) {
-    tile.dataset.state = terminalState ? terminalState.toLowerCase() : step;
-    const text = $('.cmd-state-text', tile);
-    if (text) text.textContent = terminalState || STEP_PILL[step][1];
+    const key = terminalState ? terminalState.toLowerCase() : step;
+    const conf = CMD_STATE[key] || CMD_STATE.idle;
+    tile.dataset.state = key;
+    const pill = $('.cmd-state-pill', tile);
+    pill.className = 'pill cmd-state-pill ' + conf[1];
+    $('span', pill).textContent = conf[0];
   }
 
   function addHistory(cmd, finalState, cost, retried) {
@@ -346,11 +327,7 @@
       onOk: function () {
         state.bound = true;
         renderDevice();
-        $$('.cmd-tile').forEach(function (t) {
-          delete t.dataset.state;
-          const s = $('.cmd-state-text', t);
-          if (s) s.textContent = '待发送';
-        });
+        $$('.cmd-tile').forEach(function (t) { setTileState(t, 'idle'); });
         toast('绑定成功，MQTT 通道已连接');
         goto('panel', true);
       }
@@ -464,7 +441,6 @@
     try { dark = localStorage.getItem('tc-theme') === 'dark'; } catch (e) { /* file:// 下忽略 */ }
     applyTheme(dark);
     renderDevice();
-    renderSnapshot();
     $('#cmdCount').textContent = String(Object.keys(COMMANDS).length);
     tickClock();
     setInterval(tickClock, 1000);

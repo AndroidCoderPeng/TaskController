@@ -93,17 +93,17 @@
           <header class="appbar">
             <div class="appbar-text">
               <p class="appbar-sub" id="panelDate">2026年12月15日 星期二</p>
-              <h1 class="appbar-title">远程指令</h1>
             </div>
           </header>
 
           <div class="scroll">
-            <!-- 已绑设备卡 -->
+            <!-- 已绑设备卡：型号 / 电量 / 连接与受控端状态（对应 fragment_command.xml） -->
             <section class="card device-card">
               <div class="device-card-top">
-                <div>
-                  <span class="device-id-label">已绑定受控端</span>
-                  <span class="device-id" id="deviceId">a3f1c8d2</span>
+                <div class="device-card-main">
+                  <span class="device-id-label" id="boundDeviceLabel">已绑定受控端(电量68%)</span>
+                  <span class="device-id" id="deviceView">PHP110</span>
+                  <div class="device-battery-bar" id="deviceBatteryBar"><i style="width:68%"></i></div>
                 </div>
                 <span class="pill pill-online" id="connPill"><i class="dot"></i><span id="connPillText">在线</span></span>
               </div>
@@ -113,62 +113,16 @@
                   <span class="link-status is-online" id="linkStatus"><i class="dot"></i><span id="linkStatusText">MQTT 已连接</span></span>
                 </div>
                 <div class="device-meta-row">
-                  <span class="device-meta-k">Broker</span>
-                  <span class="device-meta-v is-mono" id="brokerValue">ssl://broker.emqx.io:8883</span>
+                  <span class="device-meta-k">任务状态</span>
+                  <span class="link-status is-offline" id="taskStatus"><i class="dot"></i><span id="taskStatusText">未运行</span></span>
                 </div>
                 <div class="device-meta-row">
-                  <span class="device-meta-k">最后心跳</span>
-                  <span class="device-meta-v" id="lastBeat">刚刚</span>
+                  <span class="device-meta-k">通知监听</span>
+                  <span class="link-status is-online" id="notifStatus"><i class="dot"></i><span id="notifStatusText">运行中</span></span>
                 </div>
                 <div class="device-meta-row">
-                  <span class="device-meta-k">本端 ID</span>
-                  <span class="device-meta-v is-mono" id="ctlIdValue">ctl-7b2e</span>
-                </div>
-              </div>
-            </section>
-
-            <!-- 状态快照卡：受控端上报（上线 / 每 5 分钟） -->
-            <section class="card snapshot-card" id="snapshotCard">
-              <div class="snapshot-head">
-                <div class="snapshot-head-main">
-                  <span class="device-id-label">状态快照</span>
-                  <span class="snapshot-exec" id="snapshotExecId">5931ba21161efcf1060b2713df2a83db</span>
-                </div>
-                <span class="pill pill-online" id="snapshotOnline"><i class="dot"></i><span id="snapshotOnlineText">在线</span></span>
-              </div>
-
-              <div class="snapshot-grid">
-                <div class="snapshot-cell">
-                  <span class="snapshot-k">电量</span>
-                  <span class="snapshot-v" id="snapshotBattery">68%</span>
-                  <div class="snapshot-bar" id="snapshotBatteryBar"><i style="width:68%"></i></div>
-                </div>
-                <div class="snapshot-cell">
-                  <span class="snapshot-k">循环任务</span>
-                  <span class="snapshot-v" id="snapshotTask">未运行</span>
-                </div>
-                <div class="snapshot-cell">
-                  <span class="snapshot-k">通知监听</span>
-                  <span class="snapshot-v" id="snapshotNotif">正常</span>
-                </div>
-                <div class="snapshot-cell">
-                  <span class="snapshot-k">截屏服务</span>
-                  <span class="snapshot-v" id="snapshotProjection">未开启</span>
-                </div>
-              </div>
-
-              <div class="device-meta">
-                <div class="device-meta-row">
-                  <span class="device-meta-k">协议版本</span>
-                  <span class="device-meta-v" id="snapshotProto">v1</span>
-                </div>
-                <div class="device-meta-row">
-                  <span class="device-meta-k">上报端点</span>
-                  <span class="device-meta-v is-mono" id="snapshotEndpoint">ssl://ge1f81aa.ala.cn-hangzhou.emqxsl.cn:8883</span>
-                </div>
-                <div class="device-meta-row">
-                  <span class="device-meta-k">上报时间</span>
-                  <span class="device-meta-v" id="snapshotTime">12-17 周四 14:17:12</span>
+                  <span class="device-meta-k">截屏服务</span>
+                  <span class="link-status is-offline" id="projectionStatus"><i class="dot"></i><span id="projectionStatusText">未运行</span></span>
                 </div>
               </div>
             </section>
@@ -203,55 +157,75 @@
             </div>
 
             <div class="cmd-grid" id="cmdGrid">
-              <button class="cmd-tile" data-cmd="CLOCK_IN" data-retry="none">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">CLOCK_IN</span><span class="cmd-state-dot"></span></span>
-                <span class="cmd-tile-desc">触发一次打卡（不可自动重试）</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-retry">不重试</span></span>
+              <button class="cmd-tile" data-cmd="CLOCK_IN" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">立即打卡</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
+                <span class="cmd-tile-desc">触发一次打卡（不自动重试）</span>
               </button>
-              <button class="cmd-tile" data-cmd="START_TASK" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">START_TASK</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="START_TASK" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">启动任务</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">启动循环任务</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="STOP_TASK" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">STOP_TASK</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="STOP_TASK" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">停止任务</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">停止循环任务（仅当天）</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="RECYCLE_ON" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">RECYCLE_ON</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="RECYCLE_ON" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">开启循环</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">开启周期循环标志位</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="RECYCLE_OFF" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">RECYCLE_OFF</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="RECYCLE_OFF" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">暂停循环</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">永久暂停循环，直到再次开启</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="SCREEN_OFF" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREEN_OFF</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="SCREEN_OFF" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">伪装灭屏</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">开启伪装灭屏模式</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="SCREEN_ON" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREEN_ON</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="SCREEN_ON" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">退出灭屏</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">退出伪装灭屏模式</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="ATTENDANCE_LOG" data-retry="3">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">ATTENDANCE_LOG</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="ATTENDANCE_LOG" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">考勤记录</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">导出当天考勤记录</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="STATUS" data-retry="3">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">STATUS</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="STATUS" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">状态查询</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">查询任务/服务/电量/版本</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-plain">有回执</span></span>
               </button>
-              <button class="cmd-tile" data-cmd="SCREENSHOT" data-retry="2">
-                <span class="cmd-tile-head"><span class="cmd-tile-name">SCREENSHOT</span><span class="cmd-state-dot"></span></span>
+              <button class="cmd-tile" data-cmd="SCREENSHOT" data-state="idle">
+                <span class="cmd-tile-head">
+                  <span class="cmd-tile-name">屏幕截图</span>
+                  <span class="pill cmd-state-pill pill-default"><i class="dot"></i><span>待发送</span></span>
+                </span>
                 <span class="cmd-tile-desc">截取目标应用屏幕并回传</span>
-                <span class="cmd-tile-foot"><span class="cmd-state-text">待发送</span><span class="cmd-tag cmd-tag-image">回传图片</span></span>
               </button>
             </div>
 
@@ -263,7 +237,6 @@
         <section class="screen" data-screen="scan">
           <header class="appbar appbar-nav">
             <button class="icon-btn" data-back><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15.4 4.6L14 3.2 5.2 12l8.8 8.8 1.4-1.4L7.9 12z" fill="currentColor"/></svg></button>
-            <div class="appbar-text"><h1 class="appbar-title">扫码绑定</h1></div>
           </header>
 
           <div class="scroll">
@@ -314,7 +287,6 @@
           <header class="appbar">
             <div class="appbar-text">
               <p class="appbar-sub">指令下发与回执记录</p>
-              <h1 class="appbar-title">命令历史</h1>
             </div>
             <div class="appbar-actions">
               <button class="icon-btn" id="clearHistoryBtn" aria-label="清空历史">
@@ -376,7 +348,6 @@
           <header class="appbar">
             <div class="appbar-text">
               <p class="appbar-sub">绑定信息与发送策略</p>
-              <h1 class="appbar-title">设置</h1>
             </div>
           </header>
 
@@ -461,11 +432,11 @@
       <nav class="tabbar" id="tabbar">
         <button class="tab-item is-active" data-goto="panel" type="button">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 4h16v3H4zm0 6h16v3H4zm0 6h10v3H4z" fill="currentColor"/></svg>
-          <span>远程指令</span>
+          <span>指令</span>
         </button>
         <button class="tab-item" data-goto="history" type="button">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.6l4 2.3-1 1.7-5-2.9V6h2z" fill="currentColor"/></svg>
-          <span>历史</span>
+          <span>回执</span>
         </button>
         <button class="tab-item" data-goto="settings" type="button">
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15.5A3.5 3.5 0 1115.5 12 3.5 3.5 0 0112 15.5zm7.4-2.6a7.7 7.7 0 000-1.8l2-1.6-2-3.4-2.4 1a7.6 7.6 0 00-1.6-.9L15 3H9l-.4 2.2a7.6 7.6 0 00-1.6.9l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 000 1.8l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 001.6.9L9 21h6l.4-2.2a7.6 7.6 0 001.6-.9l2.4 1 2-3.4z" fill="currentColor"/></svg>
