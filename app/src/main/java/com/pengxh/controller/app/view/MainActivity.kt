@@ -2,9 +2,9 @@ package com.pengxh.controller.app.view
 
 import android.Manifest
 import android.content.res.ColorStateList
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.util.Log
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -12,12 +12,14 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.get
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.button.MaterialButton
 import com.google.gson.JsonObject
 import com.pengxh.controller.app.R
 import com.pengxh.controller.app.adapter.TabPageViewAdapter
 import com.pengxh.controller.app.base.KotlinBaseActivity
 import com.pengxh.controller.app.databinding.ActivityMainBinding
 import com.pengxh.controller.app.extensions.show
+import com.pengxh.controller.app.extensions.showCustomDialog
 import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.mqtt.MqttSession
 import com.pengxh.controller.app.mqtt.MqttTransport
@@ -230,17 +232,25 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     }
 
     override fun onPermissionsDenied(requestCode: Int, perms: MutableList<String>) {
-//        AlertMessageDialog.Builder()
-//            .setContext(this)
-//            .setTitle("提示")
-//            .setMessage("请手动授予\n${perms.joinToString("\n")}\n权限或者重启应用获取权限")
-//            .setPositiveButton("确定")
-//            .setOnDialogButtonClickListener(object :
-//                AlertMessageDialog.OnDialogButtonClickListener {
-//                override fun onConfirmClick() {
-//                    finish()
-//                }
-//            }).build().show()
+        showCustomDialog(R.layout.dialog_permission_denied, false) { view, dialog ->
+            view.findViewById<TextView>(R.id.messageView).text =
+                "缺少必要权限：${perms.joinToString("、") { it.permissionLabel() }}\n请前往系统设置手动授予后重试。"
+            view.findViewById<MaterialButton>(R.id.cancelButton).setOnClickListener {
+                dialog.dismiss()
+            }
+            view.findViewById<MaterialButton>(R.id.confirmButton).setOnClickListener {
+                dialog.dismiss()
+                finish()
+            }
+        }
+    }
+
+    private fun String.permissionLabel(): String = when (this) {
+        Manifest.permission.CAMERA -> "相机"
+        Manifest.permission.ACCESS_FINE_LOCATION,
+        Manifest.permission.ACCESS_COARSE_LOCATION -> "位置信息"
+
+        else -> this
     }
 
     override fun onDestroy() {
