@@ -48,6 +48,7 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
         binding.refreshView.resetNoMoreData()
         loadNextPage()
         binding.refreshView.finishRefresh()
+        refreshEmpty()
     }
 
     private fun loadNextPage() {
