@@ -210,5 +210,5 @@
         android:clipToPadding="false"
         app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         app:spanCount="2"
-        tools:listitem="@layout/item_remote_cmd_rv_l" />
+        tools:listitem="@layout/item_remote_cmd_rv_g" />
 </LinearLayout>

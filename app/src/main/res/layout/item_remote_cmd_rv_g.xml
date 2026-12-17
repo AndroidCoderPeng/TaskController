@@ -11,43 +11,43 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/dp_12"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/cmdCodeView"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
                 tools:text="屏幕截图" />
 
             <TextView
-                android:id="@+id/cmdDescView"
+                android:id="@+id/cmdStateView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_half"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                android:textColor="@color/text_secondary_color"
-                tools:text="截取目标应用屏幕并回传" />
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_state_pill"
+                android:drawablePadding="@dimen/margin_half"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/padding"
+                android:paddingVertical="@dimen/margin_half"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
+                tools:text="待发送" />
         </LinearLayout>
 
         <TextView
-            android:id="@+id/cmdStateView"
+            android:id="@+id/cmdDescView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="@dimen/margin"
-            android:background="@drawable/bg_state_pill"
-            android:drawablePadding="@dimen/margin_half"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/padding"
-            android:paddingVertical="@dimen/margin_half"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall.Emphasized"
-            tools:text="待发送" />
+            android:layout_marginTop="@dimen/margin_half"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="@color/text_secondary_color"
+            tools:text="截取目标应用屏幕并回传" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

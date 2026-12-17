@@ -3,7 +3,7 @@ package com.pengxh.controller.app.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.pengxh.controller.app.databinding.ItemRemoteCmdRvLBinding
+import com.pengxh.controller.app.databinding.ItemRemoteCmdRvGBinding
 import com.pengxh.controller.app.extensions.commandName
 import com.pengxh.controller.app.extensions.bindStatePill
 import com.pengxh.controller.app.model.RemoteCmd
@@ -13,10 +13,10 @@ class RemoteCmdAdapter(
     private val onClick: (RemoteCmd) -> Unit
 ) : RecyclerView.Adapter<RemoteCmdAdapter.VH>() {
 
-    class VH(val binding: ItemRemoteCmdRvLBinding) : RecyclerView.ViewHolder(binding.root)
+    class VH(val binding: ItemRemoteCmdRvGBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val binding = ItemRemoteCmdRvLBinding.inflate(
+        val binding = ItemRemoteCmdRvGBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
         return VH(binding)
