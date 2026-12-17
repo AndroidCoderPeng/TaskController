@@ -1,16 +1,17 @@
 package com.pengxh.controller.app.fragment
 
+import android.app.ActivityOptions
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.pengxh.controller.app.adapter.ReplyHistoryAdapter
 import com.pengxh.controller.app.base.KotlinBaseFragment
 import com.pengxh.controller.app.databinding.FragmentReplyBinding
 import com.pengxh.controller.app.model.CommandRecord
 import com.pengxh.controller.app.utils.CommandHistoryStore
+import com.pengxh.controller.app.view.BigImageActivity
 
 class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
 
@@ -35,15 +36,17 @@ class ReplyFragment : KotlinBaseFragment<FragmentReplyBinding>() {
 
     override fun initOnCreate(savedInstanceState: Bundle?) {
         adapter = ReplyHistoryAdapter(
-            onImageClick = { bitmap ->
-                val iv = ImageView(requireContext()).apply {
-                    adjustViewBounds = true
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageBitmap(bitmap)
+            onImageClick = { msgId, sourceView ->
+                sourceView.transitionName = "shared_image"
+                val intent = Intent(requireContext(), BigImageActivity::class.java).apply {
+                    putExtra("msgId", msgId)
                 }
-                MaterialAlertDialogBuilder(requireContext())
-                    .setView(iv)
-                    .show()
+                val options = ActivityOptions.makeSceneTransitionAnimation(
+                    requireActivity(),
+                    sourceView,
+                    "shared_image"
+                )
+                startActivity(intent, options.toBundle())
             },
             onLongClick = { record ->
                 CommandHistoryStore.delete(record)

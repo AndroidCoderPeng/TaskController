@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.pengxh.controller.app.databinding.ItemReplyHistoryRvLBinding
 import com.pengxh.controller.app.extensions.stateColor
@@ -17,7 +18,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ReplyHistoryAdapter(
-    private val onImageClick: (Bitmap) -> Unit,
+    private val onImageClick: (String, ImageView) -> Unit,
     private val onLongClick: (CommandRecord) -> Unit
 ) : RecyclerView.Adapter<ReplyHistoryAdapter.VH>() {
 
@@ -55,9 +56,7 @@ class ReplyHistoryAdapter(
         if (hasImage) {
             screenshotView.setImageBitmap(bitmap)
             screenshotView.setOnClickListener {
-                val originImage =
-                    ScreenshotStore.loadBitmap(context, msgId, 1) ?: return@setOnClickListener
-                onImageClick(originImage)
+                onImageClick(msgId, screenshotView)
             }
         }
 
