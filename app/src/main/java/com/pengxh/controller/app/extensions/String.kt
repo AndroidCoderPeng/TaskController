@@ -20,5 +20,6 @@ fun String.commandName(): String = when (this) {
     "ATTENDANCE_LOG" -> "考勤记录"
     "STATUS" -> "状态查询"
     "SCREENSHOT" -> "屏幕截图"
+    "NOTIFY" -> "通知事件"
     else -> this
 }

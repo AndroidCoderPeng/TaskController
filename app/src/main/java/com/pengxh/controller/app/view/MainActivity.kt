@@ -35,6 +35,7 @@ import com.pengxh.controller.app.utils.ScreenshotStore
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import pub.devrel.easypermissions.EasyPermissions
+import java.util.UUID
 
 class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
     EasyPermissions.PermissionCallbacks, MqttTransport.TransportListener,
@@ -228,15 +229,14 @@ class MainActivity : KotlinBaseActivity<ActivityMainBinding>(),
             Notifier.post(this, frame.title, frame.text)
 
             // 记录到指令历史
-//            CommandHistoryStore.add(
-//                CommandRecord(
-//                    cmdId = "",
-//                    cmd = "NOTIFY",
-//                    state = "通知",
-//                    text = frame.text,
-//                    ts = frame.ts
-//                )
-//            )
+            val record = CommandRecord(
+                UUID.randomUUID().toString(),
+                EventFrame.EVENT_NOTIFY,
+                "已接收",
+                frame.text,
+                frame.ts
+            )
+            CommandHistoryStore.add(record)
         }
     }
 
