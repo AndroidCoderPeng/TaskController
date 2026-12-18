@@ -19,24 +19,24 @@ android {
         applicationId "com.pengxh.controller.app"
         minSdk 26
         targetSdk 36
-        versionCode 1000
-        versionName "1.0.0.0"
+        versionCode 2511
+        versionName "2.5.1.1"
     }
 
-//    signingConfigs {
-//        release {
-//            storeFile file('TaskController.jks')
-//            storePassword '123456789'
-//            keyAlias 'key0'
-//            keyPassword '123456789'
-//        }
-//    }
+    signingConfigs {
+        release {
+            storeFile file('TaskController.jks')
+            storePassword '123456789'
+            keyAlias 'key0'
+            keyPassword '123456789'
+        }
+    }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles 'proguard-rules.pro'
-//            signingConfig signingConfigs.release
+            signingConfig signingConfigs.release
         }
     }
 
